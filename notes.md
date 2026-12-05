@@ -65,3 +65,32 @@ Exits, enemies, and pickups are left out until after the first playable version.
 | Parth (i7-1255U, Iris Xe, Linux) | 1678       | 778        |
 | Ryan  (Mac M3 Pro)               | 3954       | 1579       |
 | Weston  (i7, 8 Core, Windows)    | 501        | 764        |
+
+## enemies and weapons interface
+
+- `Enemy.t` is one abstract type for every kind (`Deckhand`, `Musketeer`), so
+  `Game` steps, damages, and draws them all the same way. Each kind's behavior
+  and extra state, like a musketeer's reload time, stay inside `enemy.ml`.
+- `Enemy.step` returns the enemy and the damage it dealt to the player that
+  step, so `Game` only has to subtract it from the player's health.
+- Dead enemies stay in the list as corpses, so list indices stay stable and the
+  renderer can still draw them.
+- `Weapon.hitscan` takes the enemy list and returns the index of the enemy hit,
+  using `Raycaster.cast` to stop shots at walls. `Game` then calls
+  `Enemy.damage` on that enemy. `Weapon` depends on `Enemy`, never the other way.
+- For sprites the renderer uses `Enemy.kind`, `Enemy.frame`, `Enemy.pos` and
+  `Enemy.radius`, and hides columns behind walls using the distances from
+  `Raycaster.cast_screen`.
+- `Enemy.radius` is 0.3 cells for now, a little bigger than the player.
+- The two enemy kinds are the examples from MS1. The `frame` states and the
+  weapon kinds (`Cutlass`, `Pistol`) are placeholders to change: MS1 does not
+  name the player's weapons, and there is no sprite art yet to match frames to.
+
+Changes these will need later, not in this PR:
+
+- `Input` gets a `fire` key, and maybe a key to switch weapons.
+- `Game.t` gets the enemy list, the player's health, and the weapon.
+- The level format gets characters for enemy spawns (for example `d` deckhand,
+  `m` musketeer), pickups, and the exit.
+- `Renderer.draw` draws enemy sprites after the walls.
+- `Weapon` gets a way to add ammo once pickups are designed.
