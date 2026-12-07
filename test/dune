@@ -9,10 +9,12 @@
   test_pickup
   test_hud
   test_sprite
-  test_combat)
+  test_combat
+  test_sfx)
  (libraries smf_core smf_view ounit2)
  (deps
-  (source_tree ../levels)))
+  (source_tree ../levels)
+  (source_tree ../sounds)))
 
 (cram
  (applies_to check)

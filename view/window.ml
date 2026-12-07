@@ -17,9 +17,22 @@ let init ~title =
   Raylib.set_target_fps 60;
   (* Hides the cursor and keeps it in the window, so mouse movement turns the
      view instead of leaving the window. *)
-  Raylib.disable_cursor ()
+  Raylib.disable_cursor ();
+  Raylib.init_audio_device ()
 
-let close () = Raylib.close_window ()
+let close () =
+  if Raylib.is_audio_device_ready () then Raylib.close_audio_device ();
+  Raylib.close_window ()
+
+type sound = Raylib.Sound.t option
+
+let load_sound path =
+  if Raylib.is_audio_device_ready () && Sys.file_exists path then
+    let s = Raylib.load_sound path in
+    if Raylib.is_sound_valid s then Some s else None
+  else None
+
+let play_sound = function Some s -> Raylib.play_sound s | None -> ()
 let should_close () = Raylib.window_should_close ()
 
 let poll_input () =
