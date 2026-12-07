@@ -8,7 +8,8 @@
   test_enemy
   test_pickup
   test_hud
-  test_sprite)
+  test_sprite
+  test_combat)
  (libraries smf_core smf_view ounit2)
  (deps
   (source_tree ../levels)))
