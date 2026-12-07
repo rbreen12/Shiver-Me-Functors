@@ -18,8 +18,10 @@ val radius : float
 (** Half the width of every pickup, in cells: how wide its sprite is drawn. *)
 
 val touches : Vec.t -> t -> bool
-(** [touches p pk] is whether a player standing at [p] is close enough to
-    collect [pk]. *)
+(** [touches p pk] is whether a player standing at [p] is in the same map cell
+    as [pk], i.e. [floor p.x = floor (pos pk).x] and
+    [floor p.y = floor (pos pk).y]. Distance alone does not count: a player
+    just across a cell boundary does not collect [pk]. *)
 
 val apply : t -> health:int -> max_health:int -> Weapon.t -> int * Weapon.t
 (** [apply pk ~health ~max_health w] is the player's health and weapon after
