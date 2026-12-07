@@ -21,6 +21,7 @@ let poll_input () =
     strafe_right = down Raylib.Key.D;
     turn_left = down Raylib.Key.Left;
     turn_right = down Raylib.Key.Right;
+    fire = down Raylib.Key.Space;
   }
 
 let frame_time () = Raylib.get_frame_time ()

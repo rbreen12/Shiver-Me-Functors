@@ -45,8 +45,15 @@ is the only thing that opens a window.
 | `%`             | wood wall                                |
 | `.`             | floor                                    |
 | `>` `<` `^` `v` | player spawn, facing right/left/up/down  |
+| `D`             | deckhand spawn (floor)                   |
+| `M`             | musketeer spawn (floor)                  |
+| `+`             | health pickup (floor)                    |
+| `a`             | ammo pickup (floor)                      |
+| `X`             | exit (floor)                             |
 
-Exits, enemies, and pickups are left out until after the first playable version.
+Every level needs exactly one spawn and exactly one exit, and its border must
+be all walls. `Level.entities` lists the enemy spawns and pickups at their cell
+centers in reading order.
 
 ## Graphics library and FPS test
 
@@ -94,3 +101,35 @@ Changes these will need later, not in this PR:
   `m` musketeer), pickups, and the exit.
 - `Renderer.draw` draws enemy sprites after the walls.
 - `Weapon` gets a way to add ammo once pickups are designed.
+
+## MS3 interfaces (proposed, pending team agreement)
+
+- `Input.t` gets `fire`, held with Space.
+- `Level` names what spawns where with its own `entity` type (`Deckhand`,
+  `Musketeer`, `Health`, `Ammo`) instead of building `Enemy.t` values, since
+  `Enemy` already depends on `Level`. `Level.entities` lists them at their cell
+  centers in reading order, and `Game.init` turns them into enemies and
+  pickups.
+- `Level.is_exit` says whether a point is in the exit cell. A level must have
+  exactly one exit, so `No_exit` and `Extra_exit` join the parse errors.
+- New level characters, all floor cells:
+
+  | Char | Meaning   |
+  | ---- | --------- |
+  | `D`  | deckhand  |
+  | `M`  | musketeer |
+  | `+`  | health    |
+  | `a`  | ammo      |
+  | `X`  | exit      |
+
+- `Pickup` is a new module like `Enemy`: `make`, `kind`, `pos`, `radius`,
+  `touches` (is the player close enough to collect it), and `apply` (the
+  player's new health and weapon). `Game` removes a pickup once applied.
+- `Weapon.add_ammo` adds shots for ammo pickups and leaves a cutlass unchanged.
+- `Game` exposes what the renderer and HUD read: `enemies`, `pickups`,
+  `health`, `weapon`, and `status` (`Playing`, `Level_complete`, `Dead`). The
+  player starts with `Game.max_health` and a pistol.
+- `Game.next_level` starts the next level but keeps health and the weapon, so
+  ammo carries over. Once `status` is not `Playing`, `step` returns the state
+  unchanged.
+- `Sprite` (projection and column visibility) is proposed separately in #43.
