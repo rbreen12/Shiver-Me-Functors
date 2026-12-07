@@ -19,10 +19,7 @@ type t = {
     [Dead] if [health = 0], otherwise [Level_complete] if the player is in the
     exit cell, otherwise [Playing]. *)
 
-let max_health = 100
-
-(** Shots the pistol holds at the start of the game. *)
-let starting_ammo = 12
+let max_health = Tuning.max_health
 
 let init level =
   let enemies, pickups =
@@ -41,7 +38,7 @@ let init level =
     enemies;
     pickups;
     health = max_health;
-    pistol = Weapon.make Pistol ~ammo:starting_ammo;
+    pistol = Weapon.make Pistol ~ammo:Tuning.starting_ammo;
     cutlass = Weapon.make Cutlass ~ammo:0;
     holding = Pistol;
     status = Playing;

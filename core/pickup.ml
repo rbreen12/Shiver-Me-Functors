@@ -1,12 +1,6 @@
 type kind = Health | Ammo
 type t = { kind : kind; pos : Vec.t }
 
-(** Health one health pickup restores. *)
-let health_restored = 25
-
-(** Shots one ammo pickup adds. *)
-let ammo_added = 5
-
 let make kind ~pos = { kind; pos }
 let kind pk = pk.kind
 let pos pk = pk.pos
@@ -18,5 +12,5 @@ let touches (p : Vec.t) pk =
 
 let apply pk ~health ~max_health w =
   match pk.kind with
-  | Health -> (min max_health (health + health_restored), w)
-  | Ammo -> (health, Weapon.add_ammo ammo_added w)
+  | Health -> (min max_health (health + Tuning.health_restored), w)
+  | Ammo -> (health, Weapon.add_ammo Tuning.ammo_added w)
