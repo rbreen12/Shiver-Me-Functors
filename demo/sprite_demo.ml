@@ -42,7 +42,9 @@ let rec loop game t =
   if not (Window.should_close ()) then (
     let dt = min 0.05 (Window.frame_time ()) in
     let game = Game.step (Window.poll_input ()) ~dt game in
-    Window.draw_frame (fun () -> Renderer.draw_with_sprites game (sprites t));
+    Window.draw_frame (fun () ->
+        Renderer.draw_with_sprites game
+          (Renderer.exit_sprite (Game.level game) :: sprites t));
     loop game (t +. dt))
 
 let () =

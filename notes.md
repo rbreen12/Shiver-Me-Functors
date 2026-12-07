@@ -156,3 +156,8 @@ Changes these will need later, not in this PR:
 - `Renderer.draw` draws `Renderer.game_sprites`: every enemy, corpses included,
   then every uncollected pickup. It reads `Game.enemies` and `Game.pickups`, so
   it needs `Game` implemented (#57) before `main.exe` runs.
+- Proposed interface addition (pending team agreement): `Level.exit_pos`, the
+  center of the exit cell, next to `is_exit`. The renderer needs it to draw the
+  exit; nothing else changes in `Level`.
+- The exit is drawn as `Sprite_art.exit_ladder`, a rope ladder with a green
+  flag, as tall as a wall and 0.4 cells wide on each side.

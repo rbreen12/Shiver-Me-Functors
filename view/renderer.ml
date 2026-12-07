@@ -74,8 +74,20 @@ let pickup_sprite pk =
     height = art_height art ~radius:Pickup.radius;
   }
 
+(** Half the width of the exit, in cells. *)
+let exit_radius = 0.4
+
+let exit_sprite level =
+  {
+    pos = Level.exit_pos level;
+    art = Sprite_art.exit_ladder;
+    frame = Idle;
+    radius = exit_radius;
+    height = 1.;
+  }
+
 let game_sprites game =
-  List.map enemy_sprite (Game.enemies game)
+  (exit_sprite (Game.level game) :: List.map enemy_sprite (Game.enemies game))
   @ List.map pickup_sprite (Game.pickups game)
 
 (** [pixel_strip ~screen y0 y1 color] is the strip covering screen rows [y0] to

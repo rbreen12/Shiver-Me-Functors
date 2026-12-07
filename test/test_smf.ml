@@ -225,7 +225,20 @@ let sprite_tests =
                  (fun row -> assert_equal ~printer:str_i 16 (String.length row))
                  art;
                no_unknown_pixels art)
-             [ Sprite_art.health_crate; Sprite_art.ammo_crate ] );
+             [
+               Sprite_art.health_crate;
+               Sprite_art.ammo_crate;
+               Sprite_art.exit_ladder;
+             ] );
+         ( "exit sprite is at the exit and as tall as a wall" >:: fun _ ->
+           let s = Renderer.exit_sprite corridor in
+           assert_equal (Level.exit_pos corridor) s.Renderer.pos;
+           assert_equal Sprite_art.exit_ladder s.art;
+           assert_equal ~cmp:close ~printer:str_f 1. s.height );
+         ( "exit sprite is drawn in front of the far wall" >:: fun _ ->
+           let top, bottom = extent (Renderer.exit_sprite corridor) in
+           assert_bool "on screen" (top >= 0 && bottom <= 480 && top < bottom)
+         );
          ( "a pickup stands on the same floor line as an enemy but is shorter"
          >:: fun _ ->
            let enemy =

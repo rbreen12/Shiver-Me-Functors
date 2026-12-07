@@ -13,6 +13,9 @@ val for_kind : Smf_core.Enemy.kind -> t
 val health_crate : t
 val ammo_crate : t
 
+val exit_ladder : t
+(** The art drawn at the level's exit. *)
+
 val for_pickup : Smf_core.Pickup.kind -> t
 (** The art drawn for a pickup of a specific kind. *)
 

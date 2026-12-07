@@ -83,6 +83,28 @@ let ammo_crate =
     "TTTTTTTTTTTTTTTT";
   |]
 
+(* A rope ladder up to the next deck: T rails, C rungs, V a green flag tied to
+   the top so the exit stands out from the walls. *)
+let exit_ladder =
+  [|
+    "...TVVVVVV...T..";
+    "...TVVVVV....T..";
+    "...TVVVV.....T..";
+    "...TCCCCCCCCCT..";
+    "...T.........T..";
+    "...T.........T..";
+    "...TCCCCCCCCCT..";
+    "...T.........T..";
+    "...T.........T..";
+    "...TCCCCCCCCCT..";
+    "...T.........T..";
+    "...T.........T..";
+    "...TCCCCCCCCCT..";
+    "...T.........T..";
+    "...T.........T..";
+    "...TCCCCCCCCCT..";
+  |]
+
 let for_pickup k =
   match k with Pickup.Health -> health_crate | Pickup.Ammo -> ammo_crate
 
@@ -99,6 +121,7 @@ let base c : Window.color =
   | 'T' -> { r = 107; g = 74; b = 43 }
   | 'X' -> { r = 210; g = 215; b = 220 }
   | 'C' -> { r = 196; g = 148; b = 92 }
+  | 'V' -> { r = 60; g = 190; b = 80 }
   | _ -> { r = 255; g = 0; b = 255 }
 
 let color frame c =

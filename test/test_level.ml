@@ -231,6 +231,11 @@ let entity_tests =
     exit_test "right edge belongs to next cell" 4.0 2.5 false;
     exit_test "spawn is not exit" 1.5 1.5 false;
     exit_test "outside the level" (-3.5) (-2.5) false;
+    ( "exit position is the exit cell center" >:: fun _ ->
+      let p = Level.exit_pos with_exit in
+      float_eq 3.5 p.x;
+      float_eq 2.5 p.y;
+      assert_bool "inside the exit" (Level.is_exit with_exit p) );
   ]
 
 let () =

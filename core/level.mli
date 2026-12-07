@@ -54,5 +54,8 @@ val entities : t -> (entity * Vec.t) list
 (** Every enemy spawn and pickup, each at the center of its cell, in reading
     order (top to bottom, then left to right). *)
 
+val exit_pos : t -> Vec.t
+(** Center of the exit cell, where the renderer draws the exit. *)
+
 val is_exit : t -> Vec.t -> bool
 (** [is_exit lvl p] is whether [p] is inside the exit cell. *)

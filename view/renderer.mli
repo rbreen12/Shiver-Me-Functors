@@ -16,7 +16,7 @@ type sprite = {
   pos : Smf_core.Vec.t;  (** where is stands in the world's space *)
   art : Sprite_art.t;
   frame : Smf_core.Enemy.frame;
-      (** Pickups have no animation and are always [Idle]. *)
+      (** Pickups and the exit have no animation and are always [Idle]. *)
   radius : float;  (** cells on each side of [pos] *)
   height : float;  (** cells tall, standing on the floor *)
 }
@@ -36,9 +36,13 @@ val pickup_sprite : Smf_core.Pickup.t -> sprite
     {!Smf_core.Pickup.radius} cells wide on each side, and as tall as keeps the
     art's pixels square, so it sits low on the floor. *)
 
+val exit_sprite : Smf_core.Level.t -> sprite
+(** [exit_sprite lvl] is how the exit of [lvl] is drawn: a ladder at
+    {!Smf_core.Level.exit_pos}, as tall as a wall. *)
+
 val game_sprites : Smf_core.Game.t -> sprite list
-(** [game_sprites g] is every enemy (corpses included) and every uncollected
-    pickup in [g]. *)
+(** [game_sprites g] is the exit, every enemy (corpses included), and every
+    uncollected pickup in [g]. *)
 
 val sprite_strips :
   Smf_core.Player.t ->
