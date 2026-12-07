@@ -47,4 +47,141 @@ let tests =
     );
   ]
 
-let () = run_test_tt_main ("game" >::: tests)
+(** [parse text] is the level in [text]. Fails if it does not parse. *)
+let parse text =
+  match Level.parse text with
+  | Ok l -> l
+  | Error e -> failwith (Level.error_to_string e)
+
+let fire = { Input.none with fire = true }
+
+(** [repeat n f x] applies [f] to [x] [n] times. *)
+let rec repeat n f x = if n = 0 then x else repeat (n - 1) f (f x)
+
+(** [ammo g] is how many shots the player's weapon holds. *)
+let ammo g =
+  match Weapon.ammo (Game.weapon g) with
+  | Some n -> n
+  | None -> assert_failure "expected a weapon that uses ammo"
+
+let int_eq = assert_equal ~printer:string_of_int
+
+(** Every entity character, in reading order: a deckhand, a health pickup, an
+    ammo pickup, and a musketeer. *)
+let everything = parse "#######\n#>D+aM#\n#....X#\n#######"
+
+(** A long hall with the player at (1.5, 1.5) facing a deckhand at (7.5, 1.5),
+    six cells straight ahead. *)
+let hall = parse "#########\n#>.....D#\n#......X#\n#########"
+
+(** The player at (1.5, 1.5) with an ammo pickup in the next cell to the right.
+*)
+let ammo_ahead = parse "######\n#>a.X#\n######"
+
+(** A deckhand one cell to the right of the player, so it reaches the player
+    almost at once. *)
+let next_to_deckhand = parse "#####\n#>D.#\n#..X#\n#####"
+
+(** The player surrounded by deckhands. *)
+let surrounded = parse "#####\n#DDD#\n#D>D#\n#DDX#\n#####"
+
+(** A deckhand far from the player and a pickup the player is not touching. *)
+let quiet = parse "#########\n#>.a...D#\n#......X#\n#########"
+
+let deckhand_health =
+  Enemy.health (Enemy.make Deckhand ~pos:{ x = 0.5; y = 0.5 })
+
+(** [only_enemy g] is the one enemy in [g]. *)
+let only_enemy g =
+  match Game.enemies g with
+  | [ e ] -> e
+  | es ->
+      assert_failure
+        (Printf.sprintf "expected 1 enemy, got %d" (List.length es))
+
+(** [shoot_and_wait g] is [g] after firing once and then waiting out the
+    cooldown. *)
+let shoot_and_wait g =
+  g |> Game.step fire ~dt:0.01 |> Game.step Input.none ~dt:0.6
+
+let combat_tests =
+  [
+    ( "init makes one enemy per spawn, in order" >:: fun _ ->
+      let es = Game.enemies (Game.init everything) in
+      assert_equal [ Enemy.Deckhand; Musketeer ] (List.map Enemy.kind es);
+      assert_equal
+        [ { Vec.x = 2.5; y = 1.5 }; { x = 5.5; y = 1.5 } ]
+        (List.map Enemy.pos es) );
+    ( "init makes one pickup per pickup, in order" >:: fun _ ->
+      let ps = Game.pickups (Game.init everything) in
+      assert_equal [ Pickup.Health; Ammo ] (List.map Pickup.kind ps);
+      assert_equal
+        [ { Vec.x = 3.5; y = 1.5 }; { x = 4.5; y = 1.5 } ]
+        (List.map Pickup.pos ps) );
+    ( "init starts at full health with a loaded pistol" >:: fun _ ->
+      let g = Game.init room in
+      int_eq Game.max_health (Game.health g);
+      assert_equal Weapon.Pistol (Weapon.kind (Game.weapon g));
+      assert_bool "has ammo" (ammo g > 0) );
+    ( "init with no entities has no enemies or pickups" >:: fun _ ->
+      let g = Game.init room in
+      int_eq 0 (List.length (Game.enemies g));
+      int_eq 0 (List.length (Game.pickups g)) );
+    ( "firing uses one shot" >:: fun _ ->
+      let g = Game.init room in
+      int_eq (ammo g - 1) (ammo (Game.step fire ~dt:0.01 g)) );
+    ( "holding fire waits for the cooldown" >:: fun _ ->
+      let g = Game.init room in
+      int_eq (ammo g - 1) (ammo (repeat 3 (Game.step fire ~dt:0.01) g)) );
+    ( "holding fire shoots again after the cooldown" >:: fun _ ->
+      let g = Game.init room in
+      int_eq (ammo g - 2) (ammo (repeat 2 shoot_and_wait g)) );
+    ( "a shot damages the enemy in front" >:: fun _ ->
+      let g = Game.step fire ~dt:0.01 (Game.init hall) in
+      int_eq
+        (deckhand_health - Weapon.damage (Game.weapon g))
+        (Enemy.health (only_enemy g)) );
+    ( "a deckhand dies after a known number of shots" >:: fun _ ->
+      let g = Game.init hall in
+      let dmg = Weapon.damage (Game.weapon g) in
+      let shots = (deckhand_health + dmg - 1) / dmg in
+      let almost = repeat (shots - 1) shoot_and_wait g in
+      assert_bool "alive one shot before"
+        (not (Enemy.is_dead (only_enemy almost)));
+      assert_bool "dead" (Enemy.is_dead (only_enemy (shoot_and_wait almost))) );
+    ( "not firing leaves the enemy unhurt" >:: fun _ ->
+      let g = Game.step Input.none ~dt:0.01 (Game.init hall) in
+      int_eq deckhand_health (Enemy.health (only_enemy g)) );
+    ( "a deckhand next to the player lowers its health" >:: fun _ ->
+      let g =
+        repeat 10 (Game.step Input.none ~dt:0.1) (Game.init next_to_deckhand)
+      in
+      assert_bool "hurt" (Game.health g < Game.max_health) );
+    ( "health never goes below 0" >:: fun _ ->
+      let g =
+        repeat 200 (Game.step Input.none ~dt:0.1) (Game.init surrounded)
+      in
+      int_eq 0 (Game.health g) );
+    ( "walking onto a pickup collects it once" >:: fun _ ->
+      let g = Game.init ammo_ahead in
+      let start = ammo g in
+      let rec walk g n =
+        if Game.pickups g = [] || n = 0 then g
+        else walk (Game.step forward ~dt:0.05 g) (n - 1)
+      in
+      let g = walk g 40 in
+      int_eq 0 (List.length (Game.pickups g));
+      assert_bool "more ammo" (ammo g > start);
+      int_eq (ammo g) (ammo (repeat 10 (Game.step forward ~dt:0.05) g)) );
+    ( "no input changes nothing except the enemies" >:: fun _ ->
+      let g = Game.init quiet in
+      let g' = Game.step Input.none ~dt:0.1 g in
+      assert_same_player (Game.player g) (Game.player g');
+      int_eq (ammo g) (ammo g');
+      int_eq (Game.health g) (Game.health g');
+      int_eq 1 (List.length (Game.pickups g'));
+      assert_bool "deckhand charged"
+        (Enemy.pos (only_enemy g) <> Enemy.pos (only_enemy g')) );
+  ]
+
+let () = run_test_tt_main ("game" >::: tests @ combat_tests)
