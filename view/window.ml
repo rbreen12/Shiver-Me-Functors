@@ -39,3 +39,8 @@ let fill_rect ~x ~y ~w ~h c =
 
 let draw_text ~x ~y ~size s c =
   Raylib.draw_text s x y size (Raylib.Color.create c.r c.g c.b 255)
+
+let text_width ~size s = Raylib.measure_text s size
+
+let overlay ~alpha c =
+  Raylib.draw_rectangle 0 0 width height (Raylib.Color.create c.r c.g c.b alpha)
