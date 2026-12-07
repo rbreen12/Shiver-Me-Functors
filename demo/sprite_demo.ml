@@ -6,7 +6,16 @@ open Smf_core
 open Smf_view
 
 let sprite kind frame x y =
-  { Renderer.pos = { Vec.x; y }; art = Sprite_art.for_kind kind; frame }
+  {
+    Renderer.pos = { Vec.x; y };
+    art = Sprite_art.for_kind kind;
+    frame;
+    radius = Enemy.radius;
+    height = Renderer.sprite_height;
+  }
+
+let pickup kind x y =
+  Renderer.pickup_sprite (Pickup.make kind ~pos:{ Vec.x; y })
 
 let frames = [| Enemy.Idle; Moving; Attacking; Hurt; Dead |]
 
@@ -23,6 +32,10 @@ let sprites t =
     sprite Enemy.Deckhand Idle 12.7 1.5;
     (* Cycles through every frame. *)
     sprite Enemy.Deckhand cycling 2.5 5.3;
+    (* One crate of each kind, with a deckhand standing behind the ammo. *)
+    pickup Pickup.Health 3.5 1.5;
+    pickup Pickup.Ammo 5.5 2.5;
+    sprite Enemy.Deckhand Idle 6.5 2.5;
   ]
 
 let rec loop game t =

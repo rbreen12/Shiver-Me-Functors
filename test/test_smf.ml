@@ -119,8 +119,8 @@ let hit ?(wall = Level.Stone) ?(side = Raycaster.Vertical) distance =
 let strip ?wall ?side ?(screen_height = 480) d =
   Renderer.strip (hit ?wall ?side d) ~screen_height
 
-let height s = s.Renderer.height
-let top s = s.Renderer.top
+let height (s : Renderer.strip) = s.height
+let top (s : Renderer.strip) = s.top
 let red s = s.Renderer.color.Window.r
 
 (** [on_screen s] is whether strip [s] lies within a 480-pixel screen. *)
@@ -163,6 +163,86 @@ let renderer_tests =
            assert_bool "darker" (red (strip 6.) < red (strip 3.)) );
        ]
 
+(* ---------- Sprites ---------- *)
+
+let str_f = string_of_float
+let origin = { Vec.x = 4.5; y = 1.5 }
+
+(** A corridor with the player at (1.5, 1.5) looking down it toward +x. *)
+let corridor =
+  match Level.parse "########\n#>....X#\n########" with
+  | Ok l -> l
+  | Error e -> failwith (Level.error_to_string e)
+
+(** [extent s] is the top and bottom screen rows covered by sprite [s] drawn
+    alone in [corridor]. *)
+let extent s =
+  let player = Player.spawn corridor in
+  let hits =
+    Raycaster.cast_screen corridor player ~fov:(Float.pi /. 3.) ~columns:640
+  in
+  let strips = Renderer.sprite_strips player hits ~screen_height:480 [ s ] in
+  assert_bool "sprite is drawn" (strips <> []);
+  List.fold_left
+    (fun (t, b) (_, st) -> (min t (top st), max b (top st + height st)))
+    (max_int, min_int) strips
+
+(** [no_unknown_pixels art] checks every pixel of [art] has a real color, since
+    an unknown character is drawn bright magenta. *)
+let no_unknown_pixels art =
+  Array.iter
+    (fun row ->
+      String.iter
+        (fun c ->
+          assert_bool
+            (Printf.sprintf "%c has a color" c)
+            (Sprite_art.color Idle c <> Some { Window.r = 255; g = 0; b = 255 }))
+        row)
+    art
+
+let pickup kind = Renderer.pickup_sprite (Pickup.make kind ~pos:origin)
+
+let sprite_tests =
+  "sprites"
+  >::: [
+         ( "pickup sprite is at the pickup with its kind's art" >:: fun _ ->
+           let s = pickup Pickup.Health in
+           assert_equal origin s.Renderer.pos;
+           assert_equal Sprite_art.health_crate s.art;
+           assert_equal ~printer:str_f Pickup.radius s.radius;
+           assert_equal Sprite_art.ammo_crate (pickup Pickup.Ammo).art );
+         ( "pickup art keeps square pixels and is shorter than an enemy"
+         >:: fun _ ->
+           (* 16 x 12 art, 0.6 cells wide, so 0.45 cells tall. *)
+           assert_equal ~cmp:close ~printer:str_f 0.45
+             (pickup Pickup.Ammo).height;
+           assert_bool "shorter"
+             ((pickup Pickup.Health).height < Renderer.sprite_height) );
+         ( "crate art is rectangular and fully colored" >:: fun _ ->
+           List.iter
+             (fun art ->
+               Array.iter
+                 (fun row -> assert_equal ~printer:str_i 16 (String.length row))
+                 art;
+               no_unknown_pixels art)
+             [ Sprite_art.health_crate; Sprite_art.ammo_crate ] );
+         ( "a pickup stands on the same floor line as an enemy but is shorter"
+         >:: fun _ ->
+           let enemy =
+             {
+               Renderer.pos = origin;
+               art = Sprite_art.deckhand;
+               frame = Idle;
+               radius = Enemy.radius;
+               height = Renderer.sprite_height;
+             }
+           in
+           let e_top, e_bottom = extent enemy in
+           let p_top, p_bottom = extent (pickup Pickup.Health) in
+           assert_equal ~printer:str_i e_bottom p_bottom;
+           assert_bool "pickup top is lower" (p_top > e_top) );
+       ]
+
 let tests =
   "smf"
   >::: [
@@ -170,6 +250,7 @@ let tests =
            assert_bool "idle" (not Smf_core.Input.none.forward) );
          raycaster_tests;
          renderer_tests;
+         sprite_tests;
        ]
 
 let () = run_test_tt_main tests

@@ -144,3 +144,15 @@ Changes these will need later, not in this PR:
   ammo carries over. Once `status` is not `Playing`, `step` returns the state
   unchanged.
 - `Sprite` (projection and column visibility) is proposed separately in #43.
+
+## Pickup and exit sprites
+
+- `Renderer.sprite` carries its own `radius` and `height` instead of always
+  using `Enemy.radius` and `sprite_height`, so a crate can be smaller than an
+  enemy. Enemies still use `Enemy.radius` and `sprite_height`.
+- Pickups are drawn with `Sprite_art.health_crate` and `ammo_crate`. Their
+  height keeps the art's pixels square (16 x 12 art at radius 0.3 is 0.45 cells
+  tall). They have no animation, so their `frame` is always `Idle`.
+- `Renderer.draw` draws `Renderer.game_sprites`: every enemy, corpses included,
+  then every uncollected pickup. It reads `Game.enemies` and `Game.pickups`, so
+  it needs `Game` implemented (#57) before `main.exe` runs.

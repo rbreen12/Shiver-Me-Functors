@@ -16,18 +16,29 @@ type sprite = {
   pos : Smf_core.Vec.t;  (** where is stands in the world's space *)
   art : Sprite_art.t;
   frame : Smf_core.Enemy.frame;
+      (** Pickups have no animation and are always [Idle]. *)
+  radius : float;  (** cells on each side of [pos] *)
+  height : float;  (** cells tall, standing on the floor *)
 }
 (** Something to draw as a "billboard" like retro shooters. It will always be a
-    flat picture that always faces the player. It is {!Smf_core.Enemy.radius}
-    cells wide on each side of [pos] and {!sprite_height} cells tall, standing
-    on the floor. *)
+    flat picture that always faces the player. It is [radius] cells wide on each
+    side of [pos] and [height] cells tall, standing on the floor. *)
 
 val sprite_height : float
-(** Height of sprites in cells. A wall is 1.0 for reference. *)
+(** Height of enemy sprites in cells. A wall is 1.0 for reference. *)
 
 val enemy_sprite : Smf_core.Enemy.t -> sprite
 (** [enemy_sprite e] is how [e] is drawn. This includes the position, the art
     given what it is, and its current frame. *)
+
+val pickup_sprite : Smf_core.Pickup.t -> sprite
+(** [pickup_sprite pk] is how [pk] is drawn: its kind's crate art,
+    {!Smf_core.Pickup.radius} cells wide on each side, and as tall as keeps the
+    art's pixels square, so it sits low on the floor. *)
+
+val game_sprites : Smf_core.Game.t -> sprite list
+(** [game_sprites g] is every enemy (corpses included) and every uncollected
+    pickup in [g]. *)
 
 val sprite_strips :
   Smf_core.Player.t ->
@@ -44,7 +55,8 @@ val sprite_strips :
     the player are left out. Sprites are shaded by distance like walls. *)
 
 val draw : Smf_core.Game.t -> unit
-(** Draws ceiling, floor, and walls. Only call inside [Window.draw_frame]. *)
+(** Draws ceiling, floor, walls, and then {!game_sprites} on top. Only call
+    inside [Window.draw_frame]. *)
 
 val draw_with_sprites : Smf_core.Game.t -> sprite list -> unit
 (** [draw_with_sprites game sprites] is {!draw} followed by [sprites] on top of
