@@ -74,3 +74,4 @@ Every level shipped in levels/ passes, so a broken level fails dune test:
   level1.txt: OK
   level2.txt: OK
   level3.txt: OK
+  sprite_test.txt: OK
