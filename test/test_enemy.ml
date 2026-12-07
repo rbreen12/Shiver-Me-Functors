@@ -125,5 +125,89 @@ let frame_tests =
       (Enemy.damage 1_000_000 (deckhand 5.5 1.5));
   ]
 
+(** Row 1 is open from x = 1 to x = 11. Row 2 has a stone pillar at column 5, so
+    the line from (1.5, 2.5) to (8.5, 2.5) is blocked. *)
+let hall =
+  match
+    Level.parse
+      "############\n#..........#\n#....#.....#\n#>........X#\n############\n"
+  with
+  | Ok l -> l
+  | Error e -> failwith (Level.error_to_string e)
+
+let musketeer x y = Enemy.make Enemy.Musketeer ~pos:{ x; y }
+
+let sees name expected (fx, fy) (tx, ty) =
+  name >:: fun _ ->
+  assert_equal expected
+    (Enemy.sees hall ~from:{ x = fx; y = fy } { x = tx; y = ty })
+    ~printer:string_of_bool
+
+let sees_tests =
+  [
+    sees "down an open row" true (1.5, 1.5) (10.5, 1.5);
+    sees "wall between" false (1.5, 2.5) (8.5, 2.5);
+    sees "wall between, looking the other way" false (8.5, 2.5) (1.5, 2.5);
+    sees "diagonal across open floor" true (1.5, 3.5) (4.5, 1.5);
+    sees "diagonal through the pillar" false (4.5, 1.5) (6.5, 3.5);
+    sees "a point sees itself" true (3.5, 1.5) (3.5, 1.5);
+  ]
+
+(** [run e n] is [e] after [n] steps of 0.05 s in [hall], paired with the total
+    damage it dealt to [player]. *)
+let run ?(player = player) e n =
+  let rec go (e, total) n =
+    if n = 0 then (e, total)
+    else
+      let e, dmg = Enemy.step hall ~player ~dt:0.05 e in
+      go (e, total + dmg) (n - 1)
+  in
+  go (e, 0) n
+
+let musketeer_tests =
+  [
+    ( "fires with a clear line" >:: fun _ ->
+      let _, dmg = Enemy.step hall ~player ~dt:0.05 (musketeer 5.5 1.5) in
+      assert_bool "hit" (dmg > 0) );
+    ( "does not fire through a wall" >:: fun _ ->
+      let player : Vec.t = { x = 1.5; y = 2.5 } in
+      let _, total = run ~player (musketeer 8.5 2.5) 10 in
+      assert_equal 0 total ~printer:string_of_int );
+    ( "waits for its reload" >:: fun _ ->
+      let e, _ = Enemy.step hall ~player ~dt:0.05 (musketeer 5.5 1.5) in
+      let e, dmg = Enemy.step hall ~player ~dt:0.01 e in
+      assert_equal 0 dmg ~printer:string_of_int;
+      let _, dmg = Enemy.step hall ~player ~dt:10. e in
+      assert_bool "fires again" (dmg > 0) );
+    ( "backs away when too close" >:: fun _ ->
+      let e = musketeer 2.5 1.5 in
+      let e' = fst (Enemy.step hall ~player ~dt:0.1 e) in
+      assert_bool "farther" (distance e' > distance e) );
+    ( "walks closer when too far" >:: fun _ ->
+      let e = musketeer 10.5 1.5 in
+      let e' = fst (Enemy.step hall ~player ~dt:0.1 e) in
+      assert_bool "closer" (distance e' < distance e) );
+    ( "settles at its range and holds it" >:: fun _ ->
+      List.iter
+        (fun start ->
+          let e, _ = run start 400 in
+          let e', _ = Enemy.step hall ~player ~dt:0.05 e in
+          assert_equal (Enemy.pos e) (Enemy.pos e');
+          assert_bool "between the starts" (distance e > 1. && distance e < 9.))
+        [ musketeer 2.5 1.5; musketeer 10.5 1.5 ] );
+    ( "never backs into a wall" >:: fun _ ->
+      let player : Vec.t = { x = 3.5; y = 1.5 } in
+      let rec go e n =
+        if n > 0 then (
+          assert_bool "inside a wall"
+            (not (Collision.collides hall ~radius:Enemy.radius (Enemy.pos e)));
+          go (fst (Enemy.step hall ~player ~dt:0.05 e)) (n - 1))
+      in
+      go (musketeer 2.5 1.5) 100 );
+  ]
+
 let () =
-  run_test_tt_main ("enemy" >::: basic_tests @ deckhand_tests @ frame_tests)
+  run_test_tt_main
+    ("enemy"
+    >::: basic_tests @ deckhand_tests @ frame_tests @ sees_tests
+         @ musketeer_tests)

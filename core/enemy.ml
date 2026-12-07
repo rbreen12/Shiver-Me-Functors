@@ -39,6 +39,22 @@ let deckhand_damage = 10
 (** Seconds between deckhand hits. *)
 let deckhand_cooldown = 1.
 
+(** How fast a musketeer walks, in cells per second. *)
+let musketeer_speed = 1.5
+
+(** A musketeer backs away when the player is closer than this, in cells. *)
+let musketeer_near = 3.
+
+(** A musketeer walks toward the player when it is farther than this, in cells.
+*)
+let musketeer_far = 5.
+
+(** Damage one musket shot does. *)
+let musketeer_damage = 15
+
+(** Seconds a musketeer takes to reload between shots. *)
+let musketeer_reload = 2.
+
 (** Seconds an enemy is shown hurt after taking damage. *)
 let hurt_time = 0.2
 
@@ -75,23 +91,60 @@ let damage n e =
 
 let distance (a : Vec.t) (b : Vec.t) = Float.hypot (b.x -. a.x) (b.y -. a.y)
 
+(* A ray stops at the first wall it meets, so nothing blocks the line when
+   that wall is at least as far away as [p]. *)
+let sees lvl ~(from : Vec.t) (p : Vec.t) =
+  let dist = distance from p in
+  dist = 0.
+  || (Raycaster.cast lvl ~origin:from
+        ~angle:(atan2 (p.y -. from.y) (p.x -. from.x)))
+       .distance >= dist
+
+(** [walk lvl e ~toward len] is [e] after walking [len] cells straight toward
+    [toward], or away from it if [len] is negative, sliding along walls. *)
+let walk lvl e ~(toward : Vec.t) len =
+  let dist = distance e.pos toward in
+  let pos =
+    if len = 0. || dist = 0. then e.pos
+    else
+      let ux = (toward.x -. e.pos.x) /. dist
+      and uy = (toward.y -. e.pos.y) /. dist in
+      Collision.slide lvl ~radius e.pos (ux *. len, uy *. len)
+  in
+  { e with pos; moving = pos <> e.pos }
+
+(** [attack e ~cooldown ~damage] is [e] just after attacking, paired with the
+    damage it dealt. *)
+let attack e ~cooldown ~damage =
+  ({ e with cooldown; attacking = attack_time }, damage)
+
 (** [charge lvl ~player ~dt e] moves deckhand [e] toward [player], stopping at
     [deckhand_stop], and hits the player if it is within reach and off cooldown.
 *)
-let charge lvl ~(player : Vec.t) ~dt e =
-  let dist = distance e.pos player in
-  let len = Float.min (deckhand_speed *. dt) (dist -. deckhand_stop) in
-  let pos =
-    if len <= 0. then e.pos
-    else
-      let ux = (player.x -. e.pos.x) /. dist
-      and uy = (player.y -. e.pos.y) /. dist in
-      Collision.slide lvl ~radius e.pos (ux *. len, uy *. len)
+let charge lvl ~player ~dt e =
+  let gap = distance e.pos player -. deckhand_stop in
+  let e =
+    walk lvl e ~toward:player
+      (Float.max 0. (Float.min (deckhand_speed *. dt) gap))
   in
-  let e = { e with pos; moving = pos <> e.pos } in
-  if distance pos player <= deckhand_reach && e.cooldown <= 0. then
-    ( { e with cooldown = deckhand_cooldown; attacking = attack_time },
-      deckhand_damage )
+  if distance e.pos player <= deckhand_reach && e.cooldown <= 0. then
+    attack e ~cooldown:deckhand_cooldown ~damage:deckhand_damage
+  else (e, 0)
+
+(** [keep_distance lvl ~player ~dt e] moves musketeer [e] until the player is
+    between [musketeer_near] and [musketeer_far] away, and shoots if it can see
+    the player and has reloaded. *)
+let keep_distance lvl ~player ~dt e =
+  let dist = distance e.pos player in
+  let most = musketeer_speed *. dt in
+  let len =
+    if dist < musketeer_near then -.Float.min most (musketeer_near -. dist)
+    else if dist > musketeer_far then Float.min most (dist -. musketeer_far)
+    else 0.
+  in
+  let e = walk lvl e ~toward:player len in
+  if e.cooldown <= 0. && sees lvl ~from:e.pos player then
+    attack e ~cooldown:musketeer_reload ~damage:musketeer_damage
   else (e, 0)
 
 let step lvl ~player ~dt e =
@@ -108,9 +161,7 @@ let step lvl ~player ~dt e =
     in
     match e.kind with
     | Deckhand -> charge lvl ~player ~dt e
-    | Musketeer -> failwith "TODO"
-
-let sees _ ~from:_ _ = failwith "TODO"
+    | Musketeer -> keep_distance lvl ~player ~dt e
 
 let frame e =
   if is_dead e then Dead
