@@ -3,7 +3,12 @@ open Smf_view
 
 (** The levels, in the order they are played. *)
 let level_files =
-  [ "levels/level1.txt"; "levels/level2.txt"; "levels/level3.txt" ]
+  [
+    "levels/level1.txt";
+    "levels/level2.txt";
+    "levels/level3.txt";
+    "levels/level4.txt";
+  ]
 
 (** [draw_world game hud] draws the 3D view of [game] with [hud] over it. Only
     call inside {!Window.draw_frame}. *)

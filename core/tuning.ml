@@ -29,17 +29,17 @@ let pistol_damage = 25
 let pistol_range = 20.
 
 (** Seconds between pistol shots. *)
-let pistol_cooldown = 0.5
+let pistol_cooldown = 0.6
 
 (** Damage one cutlass swing does. *)
-let cutlass_damage = 35
+let cutlass_damage = 50
 
 (** Farthest a cutlass swing reaches, in cells, measured to the near edge of the
     enemy. *)
 let cutlass_range = 1.
 
 (** Seconds between cutlass swings. *)
-let cutlass_cooldown = 0.4
+let cutlass_cooldown = 0.6
 
 (** Half the width of every enemy, in cells: its hitbox, and how close a shot
     must pass to hit it. Must be less than [0.5], like [player_radius]. *)
@@ -83,7 +83,7 @@ let musketeer_far = 5.
 let musketeer_damage = 15
 
 (** Seconds a musketeer takes to reload between shots. *)
-let musketeer_reload = 2.
+let musketeer_reload = 3.
 
 (** Health one health pickup restores. *)
 let health_restored = 25

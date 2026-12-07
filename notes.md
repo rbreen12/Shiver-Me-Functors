@@ -63,8 +63,9 @@ In the order they are meant to be played; each one is harder than the last.
 | File         | Idea                                                                         |
 | ------------ | ---------------------------------------------------------------------------- |
 | `level1.txt` | Below decks: one deckhand and one ammo pickup to learn moving and shooting.   |
-| `level2.txt` | Cargo hold: wooden crates split the room, two deckhands and a musketeer guarding the exit. |
+| `level2.txt` | Cargo hold: wooden crates split the room, four deckhands and two musketeers, one guarding the exit. |
 | `level3.txt` | Captain's deck: a maze of stone and crates with five of each enemy and musketeers covering the long lanes. |
+| `level4.txt` | Gun deck: a wide deck of cannon emplacements with seven deckhands and eight musketeers; an alcove near the exit hides ammo behind a musketeer. |
 
 ## Graphics library and FPS test
 
