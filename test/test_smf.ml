@@ -163,6 +163,46 @@ let renderer_tests =
            assert_bool "darker" (red (strip 6.) < red (strip 3.)) );
        ]
 
+(* ---------- Exit portal ---------- *)
+
+let portal_level =
+  match Level.parse "######\n#>...#\n#..X.#\n######\n" with
+  | Ok l -> l
+  | Error e -> failwith (Level.error_to_string e)
+
+(** [art_size a] is the rows and columns of art [a]. *)
+let art_size a = (Array.length a, String.length a.(0))
+
+let portal_tests =
+  "exit portal"
+  >::: [
+         ( "exit_pos is the center of the X cell" >:: fun _ ->
+           let p = Renderer.exit_pos portal_level in
+           assert_equal ~printer:string_of_float 3.5 p.x;
+           assert_equal ~printer:string_of_float 2.5 p.y );
+         ( "exit_pos is inside the exit" >:: fun _ ->
+           assert_bool "is_exit"
+             (Level.is_exit portal_level (Renderer.exit_pos portal_level)) );
+         ( "exit sprite stands on the exit" >:: fun _ ->
+           let s = Renderer.exit_sprite portal_level ~time:0. in
+           assert_equal (Renderer.exit_pos portal_level) s.Renderer.pos );
+         ( "portal keeps its size as it spins" >:: fun _ ->
+           let size = art_size (Sprite_art.portal 0.) in
+           List.iter
+             (fun t -> assert_equal size (art_size (Sprite_art.portal t)))
+             [ 0.3; 1.7; -2.4; 1000. ] );
+         ( "portal spins" >:: fun _ ->
+           assert_bool "frames differ"
+             (Sprite_art.portal 0. <> Sprite_art.portal 0.125) );
+         ( "every portal pixel has a real color" >:: fun _ ->
+           let magenta = Some { Window.r = 255; g = 0; b = 255 } in
+           Array.iter
+             (String.iter (fun c ->
+                  assert_bool "known pixel"
+                    (Sprite_art.color Smf_core.Enemy.Idle c <> magenta)))
+             (Sprite_art.portal 0.6) );
+       ]
+
 let tests =
   "smf"
   >::: [
@@ -170,6 +210,7 @@ let tests =
            assert_bool "idle" (not Smf_core.Input.none.forward) );
          raycaster_tests;
          renderer_tests;
+         portal_tests;
        ]
 
 let () = run_test_tt_main tests

@@ -9,6 +9,12 @@ val musketeer : t
 val health_crate : t
 val ammo_crate : t
 
+val portal : float -> t
+(** [portal phase] is the level exit: a glowing oval portal with spiral arms
+    that turn as [phase] grows, one full turn per [1.]. Any [phase] works, so
+    callers can pass seconds since the game started. Every [portal phase] has
+    the same size. *)
+
 val for_kind : Smf_core.Enemy.kind -> t
 (** The art drawn for an enemy of a specific kind *)
 
