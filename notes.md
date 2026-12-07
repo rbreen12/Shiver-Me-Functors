@@ -60,6 +60,16 @@ Every level needs exactly one spawn and exactly one exit, and its border must
 be all walls. `Level.entities` lists the enemy spawns and pickups at their cell
 centers in reading order.
 
+## Levels
+
+In the order they are meant to be played; each one is harder than the last.
+
+| File         | Idea                                                                         |
+| ------------ | ---------------------------------------------------------------------------- |
+| `level1.txt` | Below decks: one deckhand and one ammo pickup to learn moving and shooting.   |
+| `level2.txt` | Cargo hold: wooden crates split the room, two deckhands and a musketeer guarding the exit. |
+| `level3.txt` | Captain's deck: a maze of stone and crates with five of each enemy and musketeers covering the long lanes. |
+
 ## Graphics library and FPS test
 
 - `raylib` (opam, 2.2.2), because unlike `Graphics` it reports held keys, so

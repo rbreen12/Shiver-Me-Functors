@@ -7,6 +7,7 @@
   test_weapon
   test_enemy
   test_pickup
+  test_hud
   test_sprite)
  (libraries smf_core smf_view ounit2)
  (deps
