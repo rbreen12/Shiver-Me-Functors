@@ -9,7 +9,7 @@ open Smf_core
     in (1, 6) and y in (1, 5). *)
 let room =
   match
-    Level.parse "#######\n#>....#\n#.....#\n#..#..#\n#.....#\n#######\n"
+    Level.parse "#######\n#>....#\n#.....#\n#..#..#\n#....X#\n#######\n"
   with
   | Ok l -> l
   | Error e -> failwith (Level.error_to_string e)

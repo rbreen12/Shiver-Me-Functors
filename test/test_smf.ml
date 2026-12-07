@@ -27,11 +27,11 @@ let level_of rows =
     {v
       #####   row 0
       #>..#   row 1
-      #...#   row 2
+      #..X#   row 2   (X is the exit, a floor cell)
       #..%#   row 3   (% is wood at col 3)
       #####   row 4
     v} *)
-let room () = level_of [ "#####"; "#>..#"; "#...#"; "#..%#"; "#####" ]
+let room () = level_of [ "#####"; "#>..#"; "#..X#"; "#..%#"; "#####" ]
 
 (** [cast_from x y angle] casts a ray in [room ()] from [(x, y)]. *)
 let cast_from x y angle = Raycaster.cast (room ()) ~origin:{ Vec.x; y } ~angle
@@ -93,7 +93,7 @@ let raycaster_tests =
               the east wall, not the top or bottom walls. *)
            let lvl =
              level_of
-               [ "#####"; "#...#"; "#...#"; "#>..#"; "#...#"; "#...#"; "#####" ]
+               [ "#####"; "#...#"; "#...#"; "#>..#"; "#...#"; "#..X#"; "#####" ]
            in
            let player = Player.make ~pos:{ Vec.x = 1.5; y = 3.5 } ~angle:0. in
            let hits =

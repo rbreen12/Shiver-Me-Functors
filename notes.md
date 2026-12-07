@@ -45,8 +45,15 @@ is the only thing that opens a window.
 | `%`             | wood wall                                |
 | `.`             | floor                                    |
 | `>` `<` `^` `v` | player spawn, facing right/left/up/down  |
+| `D`             | deckhand spawn (floor)                   |
+| `M`             | musketeer spawn (floor)                  |
+| `+`             | health pickup (floor)                    |
+| `a`             | ammo pickup (floor)                      |
+| `X`             | exit (floor)                             |
 
-Exits, enemies, and pickups are left out until after the first playable version.
+Every level needs exactly one spawn and exactly one exit, and its border must
+be all walls. `Level.entities` lists the enemy spawns and pickups at their cell
+centers in reading order.
 
 ## Graphics library and FPS test
 
