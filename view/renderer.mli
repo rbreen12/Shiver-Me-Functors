@@ -25,7 +25,7 @@ type sprite = {
     on the floor. *)
 
 val enemy_height : float
-(** Height of every pickup sprite in cells. *)
+(** Height of every enemy sprite in cells. *)
 
 val pickup_height : float
 (** Height of every pickup sprite in cells. *)
@@ -37,6 +37,16 @@ val enemy_sprite : Smf_core.Enemy.t -> sprite
 val pickup_sprite : Smf_core.Pickup.t -> sprite
 (** [pickup_sprite pk] is how [pk] is drawn. A crate on the floor at its
     position with art for its kind *)
+
+val portal_height : float
+(** Height of the exit portal in cells. *)
+
+val exit_pos : Smf_core.Level.t -> Smf_core.Vec.t
+(** [exit_pos lvl] is the center of the exit cell of [lvl]. *)
+
+val exit_sprite : Smf_core.Level.t -> time:float -> sprite
+(** [exit_sprite lvl ~time] is the portal standing in the exit cell of [lvl],
+    spun to where it is [time] seconds into the game. *)
 
 val game_sprites : Smf_core.Game.t -> sprite list
 (** Every enemy (dead ones too as corpses) and every uncollected pickup in the
@@ -57,7 +67,8 @@ val sprite_strips :
     the player are left out. Sprites are shaded by distance like walls. *)
 
 val draw : Smf_core.Game.t -> unit
-(** Draws ceiling, floor, walls, and then {!game_sprites} on top. Only call
+(** Draws ceiling, floor, walls, then {!game_sprites} and the exit portal
+    ({!exit_sprite} at [Window.time ()]), then the weapon on top. Only call
     inside [Window.draw_frame]. *)
 
 val draw_with_sprites : Smf_core.Game.t -> sprite list -> unit

@@ -45,6 +45,7 @@ let poll_input () =
 
 let enter_pressed () = Raylib.is_key_pressed Raylib.Key.Enter
 let frame_time () = Raylib.get_frame_time ()
+let time () = Raylib.get_time ()
 
 let draw_frame f =
   Raylib.begin_drawing ();

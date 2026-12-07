@@ -67,6 +67,34 @@ let pickup_sprite pk =
     frame = Enemy.Idle;
   }
 
+let portal_height = 0.95
+
+(** One full turn of the portal's spiral every [portal_period] seconds. *)
+let portal_period = 2.
+
+let exit_pos lvl =
+  (* [Level] keeps the exit to itself, so find it by asking each cell. A level
+     always has exactly one exit, so the search always finds one. *)
+  let rec find row col =
+    let center =
+      { Vec.x = float_of_int col +. 0.5; y = float_of_int row +. 0.5 }
+    in
+    if Level.is_exit lvl center then center
+    else if col + 1 < Level.width lvl then find row (col + 1)
+    else if row + 1 < Level.height lvl then find (row + 1) 0
+    else invalid_arg "Renderer.exit_pos: level has no exit"
+  in
+  find 0 0
+
+let exit_sprite lvl ~time =
+  {
+    pos = exit_pos lvl;
+    radius = 0.35;
+    world_height = portal_height;
+    art = Sprite_art.portal (time /. portal_period);
+    frame = Enemy.Idle;
+  }
+
 let game_sprites game =
   List.map enemy_sprite (Game.enemies game)
   @ List.map pickup_sprite (Game.pickups game)
@@ -152,5 +180,6 @@ let draw_with_sprites game sprites =
     (sprite_strips player hits ~screen_height:h sprites)
 
 let draw game =
-  draw_with_sprites game (game_sprites game);
+  let portal = exit_sprite (Game.level game) ~time:(Window.time ()) in
+  draw_with_sprites game (portal :: game_sprites game);
   Weapon_view.draw (Game.weapon game)

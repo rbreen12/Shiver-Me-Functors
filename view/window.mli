@@ -17,6 +17,10 @@ val enter_pressed : unit -> bool
 val frame_time : unit -> float
 (** Seconds taken by the previous frame. *)
 
+val time : unit -> float
+(** Seconds since {!init}, for animations that run on their own, like the exit
+    portal. *)
+
 val draw_frame : (unit -> unit) -> unit
 (** [draw_frame f] clears the screen, runs the drawing in [f], and shows it. *)
 
