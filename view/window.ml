@@ -3,9 +3,6 @@ type color = { r : int; g : int; b : int }
 let width = 640
 let height = 480
 
-(** Radians the view turns per pixel of mouse movement. *)
-let mouse_sensitivity = 0.003
-
 (* Locking the cursor can report one large jump on the first frame, so that
    frame's movement is ignored. *)
 let first_poll = ref true
@@ -38,7 +35,9 @@ let should_close () = Raylib.window_should_close ()
 let poll_input () =
   let down = Raylib.is_key_down in
   let mouse_x = Raylib.Vector2.x (Raylib.get_mouse_delta ()) in
-  let look = if !first_poll then 0. else mouse_x *. mouse_sensitivity in
+  let look =
+    if !first_poll then 0. else mouse_x *. Smf_core.Tuning.mouse_sensitivity
+  in
   first_poll := false;
   {
     Smf_core.Input.forward = down Raylib.Key.W;

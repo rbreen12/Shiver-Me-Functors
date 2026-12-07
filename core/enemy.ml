@@ -16,52 +16,13 @@ type t = {
     step moved it. RI: [health >= 0]; the three timers are [>= 0.]; [pos] is the
     center of a hitbox of half-width [radius] that overlaps no wall. *)
 
-(** A deckhand's health when it spawns. *)
-let deckhand_health = 50
-
-(** A musketeer's health when it spawns. *)
-let musketeer_health = 40
-
-(** How fast a deckhand charges, in cells per second. Slower than the player, so
-    the player can run away. *)
-let deckhand_speed = 2.
-
-(** A deckhand hits the player when their centers are this close, in cells. *)
-let deckhand_reach = 0.8
-
-(** A deckhand stops charging this close to the player: inside its reach, but
-    short of the two hitboxes touching (0.2 + 0.3 apart). *)
-let deckhand_stop = 0.6
-
-(** Damage one deckhand hit does. *)
-let deckhand_damage = 10
-
-(** Seconds between deckhand hits. *)
-let deckhand_cooldown = 1.
-
-(** How fast a musketeer walks, in cells per second. *)
-let musketeer_speed = 1.5
-
-(** A musketeer backs away when the player is closer than this, in cells. *)
-let musketeer_near = 3.
-
-(** A musketeer walks toward the player when it is farther than this, in cells.
-*)
-let musketeer_far = 5.
-
-(** Damage one musket shot does. *)
-let musketeer_damage = 15
-
-(** Seconds a musketeer takes to reload between shots. *)
-let musketeer_reload = 2.
-
 (** Seconds an enemy is shown hurt after taking damage. *)
 let hurt_time = 0.2
 
 (** Seconds an enemy is shown attacking after it attacks. *)
 let attack_time = 0.3
 
-let radius = 0.3
+let radius = Tuning.enemy_radius
 
 let make kind ~pos =
   {
@@ -69,8 +30,8 @@ let make kind ~pos =
     pos;
     health =
       (match kind with
-      | Deckhand -> deckhand_health
-      | Musketeer -> musketeer_health);
+      | Deckhand -> Tuning.deckhand_health
+      | Musketeer -> Tuning.musketeer_health);
     cooldown = 0.;
     hurt = 0.;
     attacking = 0.;
@@ -119,32 +80,34 @@ let attack e ~cooldown ~damage =
   ({ e with cooldown; attacking = attack_time }, damage)
 
 (** [charge lvl ~player ~dt e] moves deckhand [e] toward [player], stopping at
-    [deckhand_stop], and hits the player if it is within reach and off cooldown.
-*)
+    [Tuning.deckhand_stop], and hits the player if it is within reach and off
+    cooldown. *)
 let charge lvl ~player ~dt e =
-  let gap = distance e.pos player -. deckhand_stop in
+  let gap = distance e.pos player -. Tuning.deckhand_stop in
   let e =
     walk lvl e ~toward:player
-      (Float.max 0. (Float.min (deckhand_speed *. dt) gap))
+      (Float.max 0. (Float.min (Tuning.deckhand_speed *. dt) gap))
   in
-  if distance e.pos player <= deckhand_reach && e.cooldown <= 0. then
-    attack e ~cooldown:deckhand_cooldown ~damage:deckhand_damage
+  if distance e.pos player <= Tuning.deckhand_reach && e.cooldown <= 0. then
+    attack e ~cooldown:Tuning.deckhand_cooldown ~damage:Tuning.deckhand_damage
   else (e, 0)
 
 (** [keep_distance lvl ~player ~dt e] moves musketeer [e] until the player is
-    between [musketeer_near] and [musketeer_far] away, and shoots if it can see
-    the player and has reloaded. *)
+    between [Tuning.musketeer_near] and [Tuning.musketeer_far] away, and shoots
+    if it can see the player and has reloaded. *)
 let keep_distance lvl ~player ~dt e =
   let dist = distance e.pos player in
-  let most = musketeer_speed *. dt in
+  let most = Tuning.musketeer_speed *. dt in
   let len =
-    if dist < musketeer_near then -.Float.min most (musketeer_near -. dist)
-    else if dist > musketeer_far then Float.min most (dist -. musketeer_far)
+    if dist < Tuning.musketeer_near then
+      -.Float.min most (Tuning.musketeer_near -. dist)
+    else if dist > Tuning.musketeer_far then
+      Float.min most (dist -. Tuning.musketeer_far)
     else 0.
   in
   let e = walk lvl e ~toward:player len in
   if e.cooldown <= 0. && sees lvl ~from:e.pos player then
-    attack e ~cooldown:musketeer_reload ~damage:musketeer_damage
+    attack e ~cooldown:Tuning.musketeer_reload ~damage:Tuning.musketeer_damage
   else (e, 0)
 
 let step lvl ~player ~dt e =

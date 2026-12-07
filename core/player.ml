@@ -2,17 +2,6 @@ type t = { pos : Vec.t; angle : float }
 (** AF: the player stands at [pos] facing [angle] radians. RI: [angle] is in
     [\[0, 2pi)]. *)
 
-(** Movement speed, in cells per second. *)
-let move_speed = 3.0
-
-(** Turning speed, in radians per second. *)
-let turn_speed = Float.pi
-
-(** Half the side length of the player's square hitbox, in cells. Must be less
-    than [0.5] so the hitbox overlaps at most a 2 x 2 block of cells, which is
-    why checking its four corners is enough. *)
-let radius = 0.2
-
 let two_pi = 2. *. Float.pi
 
 (** [normalize a] is [a] wrapped into [\[0, 2pi)]. *)
@@ -39,7 +28,8 @@ let step lvl (input : Input.t) ~dt p =
        how far the mouse turned this frame, so it is not scaled by [dt]. *)
     let turn = sign input.turn_right input.turn_left in
     let angle =
-      normalize (p.angle +. (turn *. turn_speed *. dt) +. input.look)
+      normalize
+        (p.angle +. (turn *. Tuning.player_turn_speed *. dt) +. input.look)
     in
     let fwd = sign input.forward input.backward in
     let right = sign input.strafe_right input.strafe_left in
@@ -50,6 +40,9 @@ let step lvl (input : Input.t) ~dt p =
     if len = 0. then { p with angle }
     else
       (* Normalize so moving diagonally is no faster than moving straight. *)
-      let dist = move_speed *. dt in
+      let dist = Tuning.player_speed *. dt in
       let delta = (mx /. len *. dist, my /. len *. dist) in
-      { pos = Collision.slide lvl ~radius p.pos delta; angle }
+      {
+        pos = Collision.slide lvl ~radius:Tuning.player_radius p.pos delta;
+        angle;
+      }

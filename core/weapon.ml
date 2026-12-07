@@ -5,25 +5,6 @@ type t = { kind : kind; ammo : int; cooldown : float }
     [cooldown] seconds. RI: [ammo >= 0], and [ammo = 0] for a [Cutlass];
     [cooldown >= 0.]. *)
 
-(** Damage one pistol shot does. *)
-let pistol_damage = 25
-
-(** Damage one cutlass swing does. *)
-let cutlass_damage = 35
-
-(** Farthest a pistol shot reaches, in cells. *)
-let pistol_range = 20.
-
-(** Farthest a cutlass swing reaches, in cells, measured to the near edge of the
-    enemy. *)
-let cutlass_range = 1.
-
-(** Seconds between pistol shots. *)
-let pistol_cooldown = 0.5
-
-(** Seconds between cutlass swings. *)
-let cutlass_cooldown = 0.4
-
 let make kind ~ammo =
   {
     kind;
@@ -39,8 +20,8 @@ let can_fire w =
 
 let fire w =
   match w.kind with
-  | Pistol -> { w with ammo = w.ammo - 1; cooldown = pistol_cooldown }
-  | Cutlass -> { w with cooldown = cutlass_cooldown }
+  | Pistol -> { w with ammo = w.ammo - 1; cooldown = Tuning.pistol_cooldown }
+  | Cutlass -> { w with cooldown = Tuning.cutlass_cooldown }
 
 let add_ammo n w =
   match w.kind with Pistol -> { w with ammo = w.ammo + n } | Cutlass -> w
@@ -49,14 +30,18 @@ let step ~dt w = { w with cooldown = Float.max 0. (w.cooldown -. dt) }
 
 let recoil w =
   match w.kind with
-  | Pistol -> w.cooldown /. pistol_cooldown
-  | Cutlass -> w.cooldown /. cutlass_cooldown
+  | Pistol -> w.cooldown /. Tuning.pistol_cooldown
+  | Cutlass -> w.cooldown /. Tuning.cutlass_cooldown
 
 let damage w =
-  match w.kind with Pistol -> pistol_damage | Cutlass -> cutlass_damage
+  match w.kind with
+  | Pistol -> Tuning.pistol_damage
+  | Cutlass -> Tuning.cutlass_damage
 
 let range w =
-  match w.kind with Pistol -> pistol_range | Cutlass -> cutlass_range
+  match w.kind with
+  | Pistol -> Tuning.pistol_range
+  | Cutlass -> Tuning.cutlass_range
 
 (* Each enemy is a circle of radius [Enemy.radius]. The distance to an enemy is
    how far the shot travels before it first touches that circle, or 0. if the
