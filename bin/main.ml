@@ -5,30 +5,43 @@ open Smf_view
 let level_files =
   [ "levels/level1.txt"; "levels/level2.txt"; "levels/level3.txt" ]
 
-(** [play_frame g] reads input, steps [g] one frame, draws it, and is the new
-    state. *)
-let play_frame g =
+(** [hud_for g] is a fresh HUD for [g]'s health and ammo, so starting or
+    restarting a level never shows a flash or a gain. *)
+let hud_for g =
+  Hud.init ~health:(Game.health g) ~ammo:(Weapon.ammo (Game.weapon g))
+
+(** [play_frame g hud] reads input, steps [g] and [hud] one frame, draws them,
+    and is the new state and HUD. *)
+let play_frame g hud =
   let input = Window.poll_input () in
-  let g' = Game.step input ~dt:(min 0.05 (Window.frame_time ())) g in
-  Window.draw_frame (fun () -> Renderer.draw g');
+  let dt = min 0.05 (Window.frame_time ()) in
+  let g' = Game.step input ~dt g in
+  let health = Game.health g' and weapon = Game.weapon g' in
+  let hud = Hud.step ~health ~ammo:(Weapon.ammo weapon) ~dt hud in
+  Window.draw_frame (fun () ->
+      Renderer.draw g';
+      Hud.draw hud ~health ~max_health:Game.max_health weapon);
   if Game.status g = Playing && Game.status g' = Dead then
     print_endline "You died. Press Enter to restart the level.";
-  g'
+  (g', hud)
 
-(** [loop ~start ~rest g] runs the game from [g] until the window closes or the
-    last level is complete. [start] is the state the current level began in, so
-    Enter restarts from it after dying, and [rest] are the levels still to come.
-*)
-let rec loop ~start ~rest g =
+(** [loop ~start ~rest g hud] runs the game from [g] until the window closes or
+    the last level is complete. [start] is the state the current level began in,
+    so Enter restarts from it after dying, and [rest] are the levels still to
+    come. *)
+let rec loop ~start ~rest g hud =
   if not (Window.should_close ()) then
     match (Game.status g, rest) with
     | Level_complete, [] -> print_endline "You escaped the ship!"
     | Level_complete, next :: rest ->
         print_endline "Level complete!";
         let g = Game.next_level next g in
-        loop ~start:g ~rest g
-    | Dead, _ when Window.restart_pressed () -> loop ~start ~rest start
-    | (Playing | Dead), _ -> loop ~start ~rest (play_frame g)
+        loop ~start:g ~rest g (hud_for g)
+    | Dead, _ when Window.restart_pressed () ->
+        loop ~start ~rest start (hud_for start)
+    | (Playing | Dead), _ ->
+        let g, hud = play_frame g hud in
+        loop ~start ~rest g hud
 
 (** [check path] prints [OK] and exits 0 if the level at [path] is valid, or
     prints the problem and exits 1. It never opens a window, so level authors
@@ -57,7 +70,7 @@ let play () =
   | first :: rest ->
       Window.init ~title:"Shiver Me Functors";
       let g = Game.init first in
-      loop ~start:g ~rest g;
+      loop ~start:g ~rest g (hud_for g);
       Window.close ()
 
 let usage = "usage: main.exe [--check <level file>]"
