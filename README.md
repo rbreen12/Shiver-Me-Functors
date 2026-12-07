@@ -19,4 +19,5 @@ On Linux it also needs the X11 and OpenGL dev libraries. On Ubuntu:
 `sudo apt install libgl1-mesa-dev libxcursor-dev libxi-dev libxinerama-dev libxrandr-dev`
 
 Then `dune build` and `dune test`. `dune exec bin/main.exe` runs the game: WASD
-to move and strafe, arrow keys to turn, Esc to quit.
+to move and strafe, the mouse or the arrow keys to turn, left click or Space to
+shoot, right click or 1 and 2 to switch weapons, Esc to quit.

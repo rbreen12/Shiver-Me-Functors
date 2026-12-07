@@ -11,5 +11,6 @@ val angle : t -> float
     screen, since y grows down. *)
 
 val step : Level.t -> Input.t -> dt:float -> t -> t
-(** [step lvl input ~dt p] is [p] after [dt] seconds of holding [input]. Slides
-    along walls and never ends inside one. *)
+(** [step lvl input ~dt p] is [p] after [dt] seconds of holding [input], also
+    turned by [input.look] radians. Slides along walls and never ends inside
+    one. *)

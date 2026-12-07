@@ -187,9 +187,22 @@ let combat_tests =
 let pistol_key = { Input.none with pistol = true }
 let cutlass_key = { Input.none with cutlass = true }
 let kind g = Weapon.kind (Game.weapon g)
+let swap = { Input.none with swap = true }
 
 let switch_tests =
   [
+    ( "a right click switches to the cutlass" >:: fun _ ->
+      assert_equal Weapon.Cutlass
+        (kind (Game.step swap ~dt:0.01 (Game.init room))) );
+    ( "a second right click switches back" >:: fun _ ->
+      let g = Game.step swap ~dt:0.01 (Game.init room) in
+      assert_equal Weapon.Pistol (kind (Game.step swap ~dt:0.01 g)) );
+    ( "a held number key wins over a right click" >:: fun _ ->
+      let g = Game.init room in
+      assert_equal Weapon.Pistol
+        (kind (Game.step { swap with pistol = true } ~dt:0.01 g));
+      assert_equal Weapon.Cutlass
+        (kind (Game.step { swap with cutlass = true } ~dt:0.01 g)) );
     ( "2 switches to the cutlass" >:: fun _ ->
       assert_equal Weapon.Cutlass
         (kind (Game.step cutlass_key ~dt:0.01 (Game.init room))) );
