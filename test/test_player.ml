@@ -20,7 +20,15 @@ let float_eq = assert_equal ~printer:string_of_float ~cmp:(near ~eps:1e-6)
 
 let input ?(forward = false) ?(backward = false) ?(strafe_left = false)
     ?(strafe_right = false) ?(turn_left = false) ?(turn_right = false) () =
-  { Input.forward; backward; strafe_left; strafe_right; turn_left; turn_right }
+  {
+    Input.forward;
+    backward;
+    strafe_left;
+    strafe_right;
+    turn_left;
+    turn_right;
+    fire = false;
+  }
 
 let at x y angle = Player.make ~pos:{ x; y } ~angle
 

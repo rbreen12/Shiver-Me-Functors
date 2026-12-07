@@ -23,6 +23,10 @@ val fire : t -> t
 (** [fire w] is [w] just after firing: one less shot, and its cooldown started.
     Requires: [can_fire w]. *)
 
+val add_ammo : int -> t -> t
+(** [add_ammo n w] is [w] holding [n] more shots, for ammo pickups. A weapon
+    that does not use ammo is unchanged. Requires: [n >= 0]. *)
+
 val step : dt:float -> t -> t
 (** [step ~dt w] is [w] after [dt] seconds of cooldown. *)
 

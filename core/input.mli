@@ -7,6 +7,7 @@ type t = {
   strafe_right : bool;
   turn_left : bool;
   turn_right : bool;
+  fire : bool;  (** fire the current weapon (Space) *)
 }
 
 val none : t

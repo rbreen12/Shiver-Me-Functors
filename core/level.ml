@@ -1,5 +1,6 @@
 type wall = Stone | Wood
 type tile = Floor | Wall of wall
+type entity = Deckhand | Musketeer | Health | Ammo
 
 type t = {
   tiles : tile array array;
@@ -21,6 +22,8 @@ type error =
   | No_spawn
   | Extra_spawn of { row : int; col : int }
   | Not_enclosed of { row : int; col : int }
+  | No_exit
+  | Extra_exit of { row : int; col : int }
 
 (** What one character of a level file means. *)
 type cell = Tile of tile | Spawn of float
@@ -170,6 +173,11 @@ let error_to_string = function
         "Border cell at line %d, column %d is not a wall; the level must be \
          enclosed by walls"
         (row + 1) (col + 1)
+  | No_exit -> "Level has no exit (X)"
+  | Extra_exit { row; col } ->
+      Printf.sprintf
+        "Second exit at line %d, column %d; a level needs exactly one" (row + 1)
+        (col + 1)
 
 let height lvl = Array.length lvl.tiles
 let width lvl = Array.length lvl.tiles.(0)
@@ -190,3 +198,5 @@ let spawn_pos lvl =
   }
 
 let spawn_angle lvl = lvl.spawn_angle
+let entities _ = failwith "TODO"
+let is_exit _ _ = failwith "TODO"
