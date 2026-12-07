@@ -22,6 +22,8 @@ let poll_input () =
     turn_left = down Raylib.Key.Left;
     turn_right = down Raylib.Key.Right;
     fire = down Raylib.Key.Space;
+    pistol = down Raylib.Key.One;
+    cutlass = down Raylib.Key.Two;
   }
 
 let frame_time () = Raylib.get_frame_time ()

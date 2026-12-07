@@ -28,6 +28,8 @@ let input ?(forward = false) ?(backward = false) ?(strafe_left = false)
     turn_left;
     turn_right;
     fire = false;
+    pistol = false;
+    cutlass = false;
   }
 
 let at x y angle = Player.make ~pos:{ x; y } ~angle

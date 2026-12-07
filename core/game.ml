@@ -6,12 +6,15 @@ type t = {
   enemies : Enemy.t list;
   pickups : Pickup.t list;
   health : int;
-  weapon : Weapon.t;
+  pistol : Weapon.t;
+  cutlass : Weapon.t;
+  holding : Weapon.kind;
 }
-(** AF: the player stands in [level] with [health] left, holding [weapon].
-    [enemies] are every enemy in the level, dead ones included, and [pickups]
-    are the ones not yet collected. RI: [0 <= health <= max_health]; [enemies]
-    stays in the order of {!Level.entities}. *)
+(** AF: the player stands in [level] with [health] left, carrying [pistol] and
+    [cutlass] and holding the one of kind [holding]. [enemies] are every enemy
+    in the level, dead ones included, and [pickups] are the ones not yet
+    collected. RI: [0 <= health <= max_health]; [enemies] stays in the order of
+    {!Level.entities}; [pistol] and [cutlass] are of those kinds. *)
 
 let max_health = 100
 
@@ -35,7 +38,9 @@ let init level =
     enemies;
     pickups;
     health = max_health;
-    weapon = Weapon.make Pistol ~ammo:starting_ammo;
+    pistol = Weapon.make Pistol ~ammo:starting_ammo;
+    cutlass = Weapon.make Cutlass ~ammo:0;
+    holding = Pistol;
   }
 
 let next_level _ _ = failwith "TODO"
@@ -44,17 +49,18 @@ let player g = g.player
 let enemies g = g.enemies
 let pickups g = g.pickups
 let health g = g.health
-let weapon g = g.weapon
+let weapon g = match g.holding with Pistol -> g.pistol | Cutlass -> g.cutlass
 let status _ = failwith "TODO"
 
 (** [shoot (input : Input.t) g] is [g] after the player fires, if [fire] is held
-    and the weapon is ready: the weapon uses a shot, and the enemy it hits, if
-    any, takes its damage. *)
+    and the weapon in hand is ready: it starts its cooldown and uses a shot if
+    it takes ammo, and the enemy it hits, if any, takes its damage. *)
 let shoot (input : Input.t) g =
-  if not (input.fire && Weapon.can_fire g.weapon) then g
+  let w = weapon g in
+  if not (input.fire && Weapon.can_fire w) then g
   else
     let hit =
-      Weapon.hitscan g.level g.weapon ~origin:(Player.pos g.player)
+      Weapon.hitscan g.level w ~origin:(Player.pos g.player)
         ~angle:(Player.angle g.player) g.enemies
     in
     let enemies =
@@ -62,11 +68,13 @@ let shoot (input : Input.t) g =
       | None -> g.enemies
       | Some i ->
           List.mapi
-            (fun j e ->
-              if i = j then Enemy.damage (Weapon.damage g.weapon) e else e)
+            (fun j e -> if i = j then Enemy.damage (Weapon.damage w) e else e)
             g.enemies
     in
-    { g with weapon = Weapon.fire g.weapon; enemies }
+    let fired = Weapon.fire w in
+    match g.holding with
+    | Pistol -> { g with pistol = fired; enemies }
+    | Cutlass -> { g with cutlass = fired; enemies }
 
 (** [step_enemies ~dt g] is [g] after every enemy takes its turn, with the
     damage they dealt taken off the player's health, which stops at 0. *)
@@ -81,27 +89,34 @@ let step_enemies ~dt g =
   in
   { g with enemies; health = max 0 (g.health - damage) }
 
-(** [collect g] is [g] after the player picks up every pickup they touch. *)
+(** [collect g] is [g] after the player picks up every pickup they touch. Ammo
+    goes to the pistol even while the cutlass is out, so it is never wasted. *)
 let collect g =
   let taken, left =
     List.partition (Pickup.touches (Player.pos g.player)) g.pickups
   in
-  let health, weapon =
+  let health, pistol =
     List.fold_left
-      (fun (health, weapon) pk -> Pickup.apply pk ~health ~max_health weapon)
-      (g.health, g.weapon) taken
+      (fun (health, pistol) pk -> Pickup.apply pk ~health ~max_health pistol)
+      (g.health, g.pistol) taken
   in
-  { g with pickups = left; health; weapon }
+  { g with pickups = left; health; pistol }
 
-(* The player moves first, so shots, enemy attacks, and pickups all use where
-   the player ends up this step. The weapon cools down before firing, so a shot
-   is never delayed by a whole extra step. *)
-let step input ~dt g =
+(* The player moves and switches weapons first, so shots, enemy attacks, and
+   pickups all use where the player ends up and what they hold this step. Both
+   weapons cool down before firing, so a shot is never delayed by a whole extra
+   step. *)
+let step (input : Input.t) ~dt g =
   let g =
     {
       g with
       player = Player.step g.level input ~dt g.player;
-      weapon = Weapon.step ~dt g.weapon;
+      pistol = Weapon.step ~dt g.pistol;
+      cutlass = Weapon.step ~dt g.cutlass;
+      holding =
+        (if input.pistol then Pistol
+         else if input.cutlass then Cutlass
+         else g.holding);
     }
   in
   g |> shoot input |> step_enemies ~dt |> collect
