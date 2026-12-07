@@ -184,4 +184,60 @@ let combat_tests =
         (Enemy.pos (only_enemy g) <> Enemy.pos (only_enemy g')) );
   ]
 
-let () = run_test_tt_main ("game" >::: tests @ combat_tests)
+let pistol_key = { Input.none with pistol = true }
+let cutlass_key = { Input.none with cutlass = true }
+let kind g = Weapon.kind (Game.weapon g)
+
+let switch_tests =
+  [
+    ( "2 switches to the cutlass" >:: fun _ ->
+      assert_equal Weapon.Cutlass
+        (kind (Game.step cutlass_key ~dt:0.01 (Game.init room))) );
+    ( "1 switches back to the pistol" >:: fun _ ->
+      let g = Game.step cutlass_key ~dt:0.01 (Game.init room) in
+      assert_equal Weapon.Pistol (kind (Game.step pistol_key ~dt:0.01 g)) );
+    ( "holding both keys keeps the pistol" >:: fun _ ->
+      let both = { Input.none with pistol = true; cutlass = true } in
+      assert_equal Weapon.Pistol
+        (kind (Game.step both ~dt:0.01 (Game.init room))) );
+    ( "switching keeps pistol ammo" >:: fun _ ->
+      let g = shoot_and_wait (Game.init room) in
+      let back =
+        g
+        |> Game.step cutlass_key ~dt:0.01
+        |> Game.step Input.none ~dt:0.5
+        |> Game.step pistol_key ~dt:0.01
+      in
+      int_eq (ammo g) (ammo back) );
+    ( "swinging the cutlass uses no pistol ammo" >:: fun _ ->
+      let g = Game.init room in
+      let swing = { Input.none with cutlass = true; fire = true } in
+      let back =
+        g |> repeat 3 (Game.step swing ~dt:0.5) |> Game.step pistol_key ~dt:0.01
+      in
+      int_eq (ammo g) (ammo back) );
+    ( "ammo picked up with the cutlass out goes to the pistol" >:: fun _ ->
+      let g = Game.init ammo_ahead in
+      let start = ammo g in
+      let walk = { forward with cutlass = true } in
+      let rec go g n =
+        if Game.pickups g = [] || n = 0 then g
+        else go (Game.step walk ~dt:0.05 g) (n - 1)
+      in
+      let g = go g 40 in
+      int_eq 0 (List.length (Game.pickups g));
+      assert_bool "more pistol ammo"
+        (ammo (Game.step pistol_key ~dt:0.01 g) > start) );
+    ( "the cutlass misses an enemy beyond its range" >:: fun _ ->
+      let swing = { Input.none with cutlass = true; fire = true } in
+      let g = Game.step swing ~dt:0.01 (Game.init hall) in
+      int_eq deckhand_health (Enemy.health (only_enemy g)) );
+    ( "the cutlass hits an enemy within its range" >:: fun _ ->
+      let swing = { Input.none with cutlass = true; fire = true } in
+      let g = Game.step swing ~dt:0.01 (Game.init next_to_deckhand) in
+      int_eq
+        (deckhand_health - Weapon.damage (Game.weapon g))
+        (Enemy.health (only_enemy g)) );
+  ]
+
+let () = run_test_tt_main ("game" >::: tests @ combat_tests @ switch_tests)

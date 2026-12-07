@@ -6,6 +6,8 @@ type t = {
   turn_left : bool;
   turn_right : bool;
   fire : bool;
+  pistol : bool;
+  cutlass : bool;
 }
 
 let none =
@@ -17,4 +19,6 @@ let none =
     turn_left = false;
     turn_right = false;
     fire = false;
+    pistol = false;
+    cutlass = false;
   }
