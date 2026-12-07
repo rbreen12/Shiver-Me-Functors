@@ -9,6 +9,11 @@ val close : unit -> unit
 val should_close : unit -> bool
 val poll_input : unit -> Smf_core.Input.t
 
+val restart_pressed : unit -> bool
+(** Whether Enter was pressed this frame, to restart a level after dying. Kept
+    out of {!Smf_core.Input.t} because [Game.step] ignores input once the player
+    is dead. *)
+
 val frame_time : unit -> float
 (** Seconds taken by the previous frame. *)
 

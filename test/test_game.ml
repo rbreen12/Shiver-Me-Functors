@@ -184,4 +184,70 @@ let combat_tests =
         (Enemy.pos (only_enemy g) <> Enemy.pos (only_enemy g')) );
   ]
 
-let () = run_test_tt_main ("game" >::: tests @ combat_tests)
+let status_printer = function
+  | Game.Playing -> "Playing"
+  | Level_complete -> "Level_complete"
+  | Dead -> "Dead"
+
+let status_eq = assert_equal ~printer:status_printer
+
+(** The player at (1.5, 1.5) facing an exit two cells to the right. *)
+let exit_ahead = parse "#####\n#>.X#\n#####"
+
+(** [until_not_playing input g] steps [g] holding [input] 0.05 s at a time until
+    its status is not [Playing]. Fails after 30 seconds. *)
+let until_not_playing input g =
+  let rec go g n =
+    if Game.status g <> Playing then g
+    else if n = 0 then assert_failure "status never changed"
+    else go (Game.step input ~dt:0.05 g) (n - 1)
+  in
+  go g 600
+
+let won () = until_not_playing forward (Game.init exit_ahead)
+let dead () = until_not_playing Input.none (Game.init surrounded)
+
+let status_tests =
+  [
+    ( "a new game is playing" >:: fun _ ->
+      status_eq Playing (Game.status (Game.init exit_ahead)) );
+    ( "one step short of the exit is still playing" >:: fun _ ->
+      status_eq Playing
+        (Game.status (Game.step forward ~dt:0.05 (Game.init exit_ahead))) );
+    ( "walking into the exit completes the level" >:: fun _ ->
+      let g = won () in
+      status_eq Level_complete (Game.status g);
+      assert_bool "in the exit cell"
+        (Level.is_exit exit_ahead (Player.pos (Game.player g))) );
+    ( "input after the level is complete does nothing" >:: fun _ ->
+      let g = won () in
+      assert_bool "same state" (Game.step forward ~dt:0.1 g == g);
+      assert_bool "same state firing" (Game.step fire ~dt:0.1 g == g) );
+    ( "health reaching 0 is dead" >:: fun _ ->
+      let g = dead () in
+      status_eq Dead (Game.status g);
+      int_eq 0 (Game.health g) );
+    ( "input after death does nothing" >:: fun _ ->
+      let g = dead () in
+      assert_bool "same state" (Game.step forward ~dt:0.1 g == g);
+      assert_bool "same state firing" (Game.step fire ~dt:0.1 g == g) );
+    ( "next_level keeps ammo and starts the new level" >:: fun _ ->
+      let g = repeat 2 shoot_and_wait (Game.init room) in
+      let g' = Game.next_level everything g in
+      int_eq (ammo g) (ammo g');
+      status_eq Playing (Game.status g');
+      assert_bool "new level" (Game.level g' == everything);
+      assert_same_player (Player.spawn everything) (Game.player g');
+      int_eq 2 (List.length (Game.enemies g'));
+      int_eq 2 (List.length (Game.pickups g')) );
+    ( "next_level keeps health" >:: fun _ ->
+      let g =
+        repeat 10 (Game.step Input.none ~dt:0.1) (Game.init next_to_deckhand)
+      in
+      assert_bool "hurt first" (Game.health g < Game.max_health);
+      int_eq (Game.health g) (Game.health (Game.next_level room g)) );
+    ( "next_level after the exit is playing again" >:: fun _ ->
+      status_eq Playing (Game.status (Game.next_level exit_ahead (won ()))) );
+  ]
+
+let () = run_test_tt_main ("game" >::: tests @ combat_tests @ status_tests)
