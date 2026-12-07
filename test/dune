@@ -6,7 +6,8 @@
   test_game
   test_weapon
   test_enemy
-  test_pickup)
+  test_pickup
+  test_sprite)
  (libraries smf_core smf_view ounit2)
  (deps
   (source_tree ../levels)))
