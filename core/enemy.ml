@@ -1,20 +1,10 @@
 type kind = Deckhand | Musketeer
-type frame = Idle | Moving | Attacking | Hurt | Dead
 
-type t = {
-  kind : kind;
-  pos : Vec.t;
-  health : int;
-  cooldown : float;
-  hurt : float;
-  attacking : float;
-  moving : bool;
-}
-(** AF: an enemy of kind [kind] standing at [pos] with [health] left. It can
-    attack again in [cooldown] seconds, is shown hurt for [hurt] more seconds
-    and attacking for [attacking] more seconds, and [moving] is whether its last
-    step moved it. RI: [health >= 0]; the three timers are [>= 0.]; [pos] is the
-    center of a hitbox of half-width [radius] that overlaps no wall. *)
+type t = { kind : kind; pos : Vec.t; health : int }
+(** AF: an enemy of kind [kind] standing at [pos] with [health] left. RI:
+    [health >= 0]. *)
+
+type frame = Idle | Moving | Attacking | Hurt | Dead
 
 (** A deckhand's health when it spawns. *)
 let deckhand_health = 50
