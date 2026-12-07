@@ -36,9 +36,7 @@ let charge_until_hit e =
   in
   go e 200
 
-let at kind = Enemy.make kind ~pos:{ x = 2.5; y = 1.5 }
-
-let tests =
+let basic_tests =
   [
     ( "make keeps kind and position" >:: fun _ ->
       let e = at Enemy.Deckhand in
@@ -128,4 +126,4 @@ let frame_tests =
   ]
 
 let () =
-  run_test_tt_main ("enemy" >::: basic_tests @ deckhand_tests @ frame_tests @ tests)
+  run_test_tt_main ("enemy" >::: basic_tests @ deckhand_tests @ frame_tests)
