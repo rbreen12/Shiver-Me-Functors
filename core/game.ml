@@ -140,6 +140,8 @@ let step (input : Input.t) ~dt g =
         holding =
           (if input.pistol then Pistol
            else if input.cutlass then Cutlass
+           else if input.swap then
+             match g.holding with Pistol -> Cutlass | Cutlass -> Pistol
            else g.holding);
       }
     in

@@ -3,17 +3,30 @@ type color = { r : int; g : int; b : int }
 let width = 640
 let height = 480
 
+(** Radians the view turns per pixel of mouse movement. *)
+let mouse_sensitivity = 0.003
+
+(* Locking the cursor can report one large jump on the first frame, so that
+   frame's movement is ignored. *)
+let first_poll = ref true
+
 let init ~title =
   Raylib.init_window width height title;
   (* The FPS test ran well over 60 fps, so capping here keeps the game from
      using a whole CPU core for frames nobody sees. *)
-  Raylib.set_target_fps 60
+  Raylib.set_target_fps 60;
+  (* Hides the cursor and keeps it in the window, so mouse movement turns the
+     view instead of leaving the window. *)
+  Raylib.disable_cursor ()
 
 let close () = Raylib.close_window ()
 let should_close () = Raylib.window_should_close ()
 
 let poll_input () =
   let down = Raylib.is_key_down in
+  let mouse_x = Raylib.Vector2.x (Raylib.get_mouse_delta ()) in
+  let look = if !first_poll then 0. else mouse_x *. mouse_sensitivity in
+  first_poll := false;
   {
     Smf_core.Input.forward = down Raylib.Key.W;
     backward = down Raylib.Key.S;
@@ -21,9 +34,13 @@ let poll_input () =
     strafe_right = down Raylib.Key.D;
     turn_left = down Raylib.Key.Left;
     turn_right = down Raylib.Key.Right;
-    fire = down Raylib.Key.Space;
+    fire =
+      down Raylib.Key.Space
+      || Raylib.is_mouse_button_down Raylib.MouseButton.Left;
     pistol = down Raylib.Key.One;
     cutlass = down Raylib.Key.Two;
+    swap = Raylib.is_mouse_button_pressed Raylib.MouseButton.Right;
+    look;
   }
 
 let enter_pressed () = Raylib.is_key_pressed Raylib.Key.Enter

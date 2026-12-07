@@ -8,6 +8,8 @@ type t = {
   fire : bool;
   pistol : bool;
   cutlass : bool;
+  swap : bool;
+  look : float;
 }
 
 let none =
@@ -21,4 +23,6 @@ let none =
     fire = false;
     pistol = false;
     cutlass = false;
+    swap = false;
+    look = 0.;
   }

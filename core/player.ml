@@ -35,9 +35,12 @@ let step lvl (input : Input.t) ~dt p =
   if dt <= 0. then p
   else
     (* Turn first, so the move uses the new facing. Turning right increases
-       the angle (clockwise on screen, since y grows down). *)
+       the angle (clockwise on screen, since y grows down). [look] is already
+       how far the mouse turned this frame, so it is not scaled by [dt]. *)
     let turn = sign input.turn_right input.turn_left in
-    let angle = normalize (p.angle +. (turn *. turn_speed *. dt)) in
+    let angle =
+      normalize (p.angle +. (turn *. turn_speed *. dt) +. input.look)
+    in
     let fwd = sign input.forward input.backward in
     let right = sign input.strafe_right input.strafe_left in
     (* Facing (cos a, sin a); the player's right is (-sin a, cos a). *)

@@ -19,7 +19,8 @@ let near ?(eps = 1e-9) a b = Float.abs (a -. b) < eps
 let float_eq = assert_equal ~printer:string_of_float ~cmp:(near ~eps:1e-6)
 
 let input ?(forward = false) ?(backward = false) ?(strafe_left = false)
-    ?(strafe_right = false) ?(turn_left = false) ?(turn_right = false) () =
+    ?(strafe_right = false) ?(turn_left = false) ?(turn_right = false)
+    ?(look = 0.) () =
   {
     Input.forward;
     backward;
@@ -30,6 +31,8 @@ let input ?(forward = false) ?(backward = false) ?(strafe_left = false)
     fire = false;
     pistol = false;
     cutlass = false;
+    swap = false;
+    look;
   }
 
 let at x y angle = Player.make ~pos:{ x; y } ~angle
@@ -249,8 +252,29 @@ let collision_tests =
         starts );
   ]
 
+(** [look_angle a look] is the angle after one step facing [a] with the mouse
+    turning by [look]. *)
+let look_angle ?(turn_right = false) a look =
+  Player.angle
+    (Player.step room (input ~turn_right ~look ()) ~dt:0.1 (at 2.5 2.5 a))
+
+let look_tests =
+  [
+    ( "mouse look turns by exactly look" >:: fun _ ->
+      float_eq 1.25 (look_angle 1. 0.25) );
+    ("negative look turns left" >:: fun _ -> float_eq 0.5 (look_angle 1. (-0.5)));
+    ( "mouse look wraps past a full turn" >:: fun _ ->
+      float_eq (6.2 +. 0.2 -. (2. *. pi)) (look_angle 6.2 0.2) );
+    ( "mouse look adds to the arrow keys" >:: fun _ ->
+      let keys_only = look_angle ~turn_right:true 1. 0. in
+      float_eq (keys_only +. 0.1) (look_angle ~turn_right:true 1. 0.1) );
+    ( "mouse look does not move the player" >:: fun _ ->
+      let p = at 2.5 2.5 1. in
+      float_eq 0. (moved p (Player.step room (input ~look:0.3 ()) ~dt:0.1 p)) );
+  ]
+
 let () =
   run_test_tt_main
     ("player"
     >::: construction_tests @ still_tests @ turn_tests @ move_tests
-         @ collision_tests)
+         @ collision_tests @ look_tests)
