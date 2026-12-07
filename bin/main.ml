@@ -66,40 +66,43 @@ let draw_screen game hud title hint =
 let hud_for g =
   Hud.init ~health:(Game.health g) ~ammo:(Weapon.ammo (Game.weapon g))
 
-(** [loop ~start ~dead_for rest game hud] runs [game] until the window closes.
-    [start] is the state the current level began in, so Enter restarts from it
-    after dying, [dead_for] is how many seconds the player has been dead, and
-    [rest] are the levels still to come. *)
-let rec loop ~start ~dead_for rest game hud =
+(** [loop ~play ~start ~dead_for rest game hud] runs [game] until the window
+    closes, calling [play] with the sounds of each step. [start] is the state
+    the current level began in, so Enter restarts from it after dying,
+    [dead_for] is how many seconds the player has been dead, and [rest] are the
+    levels still to come. *)
+let rec loop ~play ~start ~dead_for rest game hud =
   if not (Window.should_close ()) then
     match (Game.status game, rest) with
     | Playing, _ ->
         let dt = min 0.05 (Window.frame_time ()) in
+        let before = game in
         let game = Game.step (Window.poll_input ()) ~dt game in
+        play (Sfx.cues ~before ~after:game ~last_level:(rest = []));
         let hud =
           Hud.step ~health:(Game.health game)
             ~ammo:(Weapon.ammo (Game.weapon game))
             ~dt hud
         in
         Window.draw_frame (fun () -> draw_world game hud);
-        loop ~start ~dead_for:0. rest game hud
+        loop ~play ~start ~dead_for:0. rest game hud
     | Dead, _ ->
         draw_death game hud dead_for;
         if Window.enter_pressed () then
-          loop ~start ~dead_for:0. rest start (hud_for start)
+          loop ~play ~start ~dead_for:0. rest start (hud_for start)
         else
           let dead_for = dead_for +. Window.frame_time () in
-          loop ~start ~dead_for rest game hud
+          loop ~play ~start ~dead_for rest game hud
     | Level_complete, [] ->
         draw_screen game hud "VICTORY!"
           "You escaped the ship. Thanks for playing!";
-        loop ~start ~dead_for rest game hud
+        loop ~play ~start ~dead_for rest game hud
     | Level_complete, next :: rest' ->
         draw_screen game hud "LEVEL COMPLETE" "Press Enter to continue";
         if Window.enter_pressed () then
           let game = Game.next_level next game in
-          loop ~start:game ~dead_for rest' game (hud_for game)
-        else loop ~start ~dead_for rest game hud
+          loop ~play ~start:game ~dead_for rest' game (hud_for game)
+        else loop ~play ~start ~dead_for rest game hud
 
 (** [check path] prints [OK] and exits 0 if the level at [path] is valid, or
     prints the problem and exits 1. It never opens a window, so level authors
@@ -126,7 +129,11 @@ let play () =
   | first :: rest ->
       let game = Game.init first in
       Window.init ~title:"Shiver Me Functors";
-      loop ~start:game ~dead_for:0. rest game (hud_for game);
+      let sounds =
+        List.map (fun c -> (c, Window.load_sound (Sfx.file c))) Sfx.all
+      in
+      let play = List.iter (fun c -> Window.play_sound (List.assoc c sounds)) in
+      loop ~play ~start:game ~dead_for:0. rest game (hud_for game);
       Window.close ()
 
 let usage = "usage: main.exe [--check <level file>]"

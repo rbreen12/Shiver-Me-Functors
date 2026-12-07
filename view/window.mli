@@ -1,11 +1,27 @@
-(** The only module that touches the graphics library. *)
+(** The only module that touches the graphics and audio library. *)
 
 type color = { r : int; g : int; b : int }
 
 val width : int
 val height : int
+
 val init : title:string -> unit
+(** Opens the window and the audio device. If the audio device can't be opened,
+    the game still runs, silently. *)
+
 val close : unit -> unit
+
+type sound
+(** A sound effect, which may be silent. *)
+
+val load_sound : string -> sound
+(** [load_sound path] is the WAV file at [path], or a silent sound if the audio
+    device did not open or the file can't be read. Only call after {!init}. *)
+
+val play_sound : sound -> unit
+(** [play_sound s] plays [s] once from the start. A silent sound does nothing.
+*)
+
 val should_close : unit -> bool
 val poll_input : unit -> Smf_core.Input.t
 
