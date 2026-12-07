@@ -11,13 +11,14 @@ opam install dune ounit2 raylib
 Run these from the repo root. The game loads `levels/level1.txt` by a relative
 path, so it has to be started from there.
 
-| Command                                  | What it does                          |
-| ---------------------------------------- | ------------------------------------- |
-| `dune build`                             | build everything                      |
-| `dune exec bin/main.exe`                 | run the game                          |
-| `dune test`                              | run the OUnit tests                   |
-| `dune exec demo/fps_demo.exe`            | open the FPS test window              |
-| `dune exec demo/fps_demo.exe -- --bench 4` | benchmark both draw modes for 4 s each |
+| Command                                         | What it does                                          |
+| ----------------------------------------------- | ----------------------------------------------------- |
+| `dune build`                                    | build everything                                      |
+| `dune exec bin/main.exe`                        | run the game                                          |
+| `dune exec bin/main.exe -- --check <file>`      | check a level file: prints `OK` (exit 0) or the problem (exit 1), no window |
+| `dune test`                                     | run the OUnit tests and the Cram tests in `test/check.t` |
+| `dune exec demo/fps_demo.exe`                   | open the FPS test window                              |
+| `dune exec demo/fps_demo.exe -- --bench 4`      | benchmark both draw modes for 4 s each                |
 
 `Window` is still a stub (every function is `failwith "TODO"`), so
 `bin/main.exe` builds but stops with a `TODO` failure as soon as it starts.
