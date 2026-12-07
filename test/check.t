@@ -72,3 +72,5 @@ Every level shipped in levels/ passes, so a broken level fails dune test:
 
   $ for f in ../levels/*.txt; do printf '%s: ' "$(basename "$f")"; check "$f"; done
   level1.txt: OK
+  level2.txt: OK
+  level3.txt: OK
