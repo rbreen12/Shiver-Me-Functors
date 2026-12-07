@@ -19,7 +19,7 @@ val radius : float
 
 val touches : Vec.t -> t -> bool
 (** [touches p pk] is whether a player standing at [p] is close enough to
-    collect [pk]. *)
+    collect [pk]: whether [p] is in the same cell as [pk]. *)
 
 val apply : t -> health:int -> max_health:int -> Weapon.t -> int * Weapon.t
 (** [apply pk ~health ~max_health w] is the player's health and weapon after
