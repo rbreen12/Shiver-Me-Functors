@@ -4,6 +4,11 @@
  (libraries raylib ctypes))
 
 (executable
+ (name hud_demo)
+ (modules hud_demo)
+ (libraries smf_core smf_view))
+
+(executable
  (name sprite_demo)
  (modules sprite_demo)
  (libraries smf_core smf_view))

@@ -1,9 +1,10 @@
 open OUnit2
 open Smf_core
 
-(** A 5 x 4 room with the player spawning at (1.5, 1.5) facing right. *)
+(** A 5 x 4 room with the player spawning at (1.5, 1.5) facing right and the
+    exit at (3.5, 2.5). *)
 let room =
-  match Level.parse "#####\n#>..#\n#...#\n#####\n" with
+  match Level.parse "#####\n#>..#\n#..X#\n#####\n" with
   | Ok l -> l
   | Error e -> failwith (Level.error_to_string e)
 

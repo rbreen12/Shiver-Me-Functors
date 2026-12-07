@@ -5,6 +5,7 @@ type t = {
   strafe_right : bool;
   turn_left : bool;
   turn_right : bool;
+  fire : bool;
 }
 
 let none =
@@ -15,4 +16,5 @@ let none =
     strafe_right = false;
     turn_left = false;
     turn_right = false;
+    fire = false;
   }

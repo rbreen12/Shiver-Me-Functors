@@ -45,8 +45,46 @@ let musketeer =
     "...KKK....KKK...";
   |]
 
+(* T dark wood, C light wood, W white, R red cross. 16 wide and 12 tall, so a
+   crate is wider than it is tall. *)
+let health_crate =
+  [|
+    "TTTTTTTTTTTTTTTT";
+    "TCCCCCCCCCCCCCCT";
+    "TCWWWWWWWWWWWWCT";
+    "TCWWWWWRRWWWWWCT";
+    "TCWWWWWRRWWWWWCT";
+    "TCWWWRRRRRRWWWCT";
+    "TCWWWRRRRRRWWWCT";
+    "TCWWWWWRRWWWWWCT";
+    "TCWWWWWRRWWWWWCT";
+    "TCWWWWWWWWWWWWCT";
+    "TCCCCCCCCCCCCCCT";
+    "TTTTTTTTTTTTTTTT";
+  |]
+
+(* K cannonballs piled on a crate with G brass bands. *)
+let ammo_crate =
+  [|
+    "....KK....KK....";
+    "...KKKK..KKKK...";
+    "...KKKK..KKKK...";
+    "TTTTTTTTTTTTTTTT";
+    "TCCCCCCCCCCCCCCT";
+    "TGGGGGGGGGGGGGGT";
+    "TCCCCCCCCCCCCCCT";
+    "TCCCCCCCCCCCCCCT";
+    "TGGGGGGGGGGGGGGT";
+    "TCCCCCCCCCCCCCCT";
+    "TCCCCCCCCCCCCCCT";
+    "TTTTTTTTTTTTTTTT";
+  |]
+
 let for_kind k =
   match k with Enemy.Deckhand -> deckhand | Enemy.Musketeer -> musketeer
+
+let for_pickup k =
+  match k with Pickup.Health -> health_crate | Pickup.Ammo -> ammo_crate
 
 let base c : Window.color =
   match c with
@@ -60,6 +98,7 @@ let base c : Window.color =
   | 'G' -> { r = 216; g = 176; b = 74 }
   | 'T' -> { r = 107; g = 74; b = 43 }
   | 'X' -> { r = 210; g = 215; b = 220 }
+  | 'C' -> { r = 160; g = 112; b = 64 }
   | _ -> { r = 255; g = 0; b = 255 }
 
 let color frame c =

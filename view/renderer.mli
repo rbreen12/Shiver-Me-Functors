@@ -13,7 +13,9 @@ val strip : Smf_core.Raycaster.hit -> screen_height:int -> strip
     [screen_height >= 0]. *)
 
 type sprite = {
-  pos : Smf_core.Vec.t;  (** where is stands in the world's space *)
+  pos : Smf_core.Vec.t;
+  radius : float;
+  world_height : float;
   art : Sprite_art.t;
   frame : Smf_core.Enemy.frame;
 }
@@ -22,12 +24,23 @@ type sprite = {
     cells wide on each side of [pos] and {!sprite_height} cells tall, standing
     on the floor. *)
 
-val sprite_height : float
-(** Height of sprites in cells. A wall is 1.0 for reference. *)
+val enemy_height : float
+(** Height of every pickup sprite in cells. *)
+
+val pickup_height : float
+(** Height of every pickup sprite in cells. *)
 
 val enemy_sprite : Smf_core.Enemy.t -> sprite
 (** [enemy_sprite e] is how [e] is drawn. This includes the position, the art
     given what it is, and its current frame. *)
+
+val pickup_sprite : Smf_core.Pickup.t -> sprite
+(** [pickup_sprite pk] is how [pk] is drawn. A crate on the floor at its
+    position with art for its kind *)
+
+val game_sprites : Smf_core.Game.t -> sprite list
+(** Every enemy (dead ones too as corpses) and every uncollected pickup in the
+    game *)
 
 val sprite_strips :
   Smf_core.Player.t ->
@@ -44,7 +57,8 @@ val sprite_strips :
     the player are left out. Sprites are shaded by distance like walls. *)
 
 val draw : Smf_core.Game.t -> unit
-(** Draws ceiling, floor, and walls. Only call inside [Window.draw_frame]. *)
+(** Draws ceiling, floor, walls, and then {!game_sprites} on top. Only call
+    inside [Window.draw_frame]. *)
 
 val draw_with_sprites : Smf_core.Game.t -> sprite list -> unit
 (** [draw_with_sprites game sprites] is {!draw} followed by [sprites] on top of

@@ -38,16 +38,38 @@ let strip (hit : Raycaster.hit) ~screen_height =
   let shade = darken_horizontal hit.side *. distance_factor hit.distance in
   { top; height; color = change_shade shade (base_color hit.wall) }
 
-type sprite = { pos : Vec.t; art : Sprite_art.t; frame : Enemy.frame }
+type sprite = {
+  pos : Vec.t;
+  radius : float;
+  world_height : float;
+  art : Sprite_art.t;
+  frame : Enemy.frame;
+}
 
-let sprite_height = 0.8
+let enemy_height = 0.8
+let pickup_height = 0.45
 
 let enemy_sprite e =
   {
     pos = Enemy.pos e;
+    radius = Enemy.radius;
+    world_height = enemy_height;
     art = Sprite_art.for_kind (Enemy.kind e);
     frame = Enemy.frame e;
   }
+
+let pickup_sprite pk =
+  {
+    pos = Pickup.pos pk;
+    radius = Pickup.radius;
+    world_height = pickup_height;
+    art = Sprite_art.for_pickup (Pickup.kind pk);
+    frame = Enemy.Idle;
+  }
+
+let game_sprites game =
+  List.map enemy_sprite (Game.enemies game)
+  @ List.map pickup_sprite (Game.pickups game)
 
 (** [pixel_strip ~screen y0 y1 color] is the strip covering screen rows [y0] to
     [y1] clamped to the screen or [None] if none of it is on screen. Clamps as
@@ -66,7 +88,7 @@ let column_strips ~screen s (p : Sprite.t) x =
   let cols = String.length s.art.(0) in
   (* Stand on the floor: a wall at this depth ends at [floor_y]. *)
   let floor_y = (screen /. 2.) +. (screen /. p.depth /. 2.) in
-  let full = screen /. p.depth *. sprite_height in
+  let full = screen /. p.depth *. s.world_height in
   let top = floor_y -. full in
   let pixel = full /. float_of_int rows in
   (* [u] is how far across the sprite column [x]'s center is, from 0 to 1. *)
@@ -101,7 +123,7 @@ let sprite_strips player hits ~screen_height sprites =
   let columns = Array.length hits in
   let screen = float_of_int screen_height in
   let project s =
-    match Sprite.project player ~fov ~columns ~radius:Enemy.radius s.pos with
+    match Sprite.project player ~fov ~columns ~radius:s.radius s.pos with
     (* Closer than this the sprite is inside the player; skipping it also
        keeps the size math far from overflowing. *)
     | Some p when p.depth > 1e-3 -> Some (s, p)
@@ -129,4 +151,4 @@ let draw_with_sprites game sprites =
     (fun (x, s) -> Window.fill_rect ~x ~y:s.top ~w:1 ~h:s.height s.color)
     (sprite_strips player hits ~screen_height:h sprites)
 
-let draw game = draw_with_sprites game []
+let draw game = draw_with_sprites game (game_sprites game)

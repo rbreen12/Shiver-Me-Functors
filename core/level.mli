@@ -3,9 +3,18 @@
 type wall = Stone | Wood
 type tile = Floor | Wall of wall
 
+(** Something placed on a floor cell when the level starts. [Level] only says
+    what and where; [Game] turns each into an {!Enemy.t} or a {!Pickup.t}. It
+    cannot build them itself, since [Enemy] depends on [Level]. *)
+type entity =
+  | Deckhand  (** [D] in a level file *)
+  | Musketeer  (** [M] *)
+  | Health  (** [+] *)
+  | Ammo  (** [a] *)
+
 type t
 (** Invariant: rectangular, nonempty, every border cell is a wall, and contains
-    exactly one spawn. *)
+    exactly one spawn and exactly one exit. *)
 
 (** Rows and columns are 0-indexed from the top left. *)
 type error =
@@ -16,6 +25,8 @@ type error =
   | No_spawn
   | Extra_spawn of { row : int; col : int }
   | Not_enclosed of { row : int; col : int }
+  | No_exit
+  | Extra_exit of { row : int; col : int }
 
 val parse : string -> (t, error) result
 (** [parse text] parses the contents of a level file. *)
@@ -38,3 +49,10 @@ val spawn_pos : t -> Vec.t
 
 val spawn_angle : t -> float
 (** Radians, using the convention in {!Player.angle}. *)
+
+val entities : t -> (entity * Vec.t) list
+(** Every enemy spawn and pickup, each at the center of its cell, in reading
+    order (top to bottom, then left to right). *)
+
+val is_exit : t -> Vec.t -> bool
+(** [is_exit lvl p] is whether [p] is inside the exit cell. *)
