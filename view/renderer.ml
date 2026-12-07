@@ -151,4 +151,6 @@ let draw_with_sprites game sprites =
     (fun (x, s) -> Window.fill_rect ~x ~y:s.top ~w:1 ~h:s.height s.color)
     (sprite_strips player hits ~screen_height:h sprites)
 
-let draw game = draw_with_sprites game (game_sprites game)
+let draw game =
+  draw_with_sprites game (game_sprites game);
+  Weapon_view.draw (Game.weapon game)

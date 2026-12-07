@@ -30,6 +30,10 @@ val add_ammo : int -> t -> t
 val step : dt:float -> t -> t
 (** [step ~dt w] is [w] after [dt] seconds of cooldown. *)
 
+val recoil : t -> float
+(** [recoil w] is how much of [w]'s cooldown is left, from [1.] just after
+    firing down to [0.] once it is ready again. For animating the weapon. *)
+
 val damage : t -> int
 (** Damage one hit does. *)
 
