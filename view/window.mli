@@ -17,3 +17,7 @@ val draw_frame : (unit -> unit) -> unit
 
 val fill_rect : x:int -> y:int -> w:int -> h:int -> color -> unit
 (** (x, y) is the top left. Only call inside [draw_frame]. *)
+
+val draw_text : x:int -> y:int -> size:int -> string -> color -> unit
+(** [draw_text ~x ~y ~size s c] draws [s] in raylib's default font, [size]
+    pixels tall, with (x, y) at its top left. Only call inside [draw_frame]. *)

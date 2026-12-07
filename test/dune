@@ -1,5 +1,21 @@
 (tests
- (names test_smf test_level test_player test_game test_combat)
+ (names
+  test_smf
+  test_level
+  test_player
+  test_game
+  test_weapon
+  test_enemy
+  test_pickup
+  test_hud
+  test_sprite
+  test_combat)
  (libraries smf_core smf_view ounit2)
  (deps
   (source_tree ../levels)))
+
+(cram
+ (applies_to check)
+ (deps
+  ../bin/main.exe
+  (glob_files ../levels/*.txt)))
