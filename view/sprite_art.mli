@@ -8,6 +8,7 @@ val deckhand : t
 val musketeer : t
 val health_crate : t
 val ammo_crate : t
+val exit_ladder : t
 
 val for_kind : Smf_core.Enemy.kind -> t
 (** The art drawn for an enemy of a specific kind *)

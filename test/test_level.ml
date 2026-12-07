@@ -231,6 +231,8 @@ let entity_tests =
     exit_test "right edge belongs to next cell" 4.0 2.5 false;
     exit_test "spawn is not exit" 1.5 1.5 false;
     exit_test "outside the level" (-3.5) (-2.5) false;
+    ( "exit_pos is the exit cell center" >:: fun _ ->
+      assert_equal { Vec.x = 3.5; y = 2.5 } (Level.exit_pos with_exit) );
   ]
 
 let () =

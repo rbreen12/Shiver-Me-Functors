@@ -250,4 +250,22 @@ let status_tests =
       status_eq Playing (Game.status (Game.next_level exit_ahead (won ()))) );
   ]
 
-let () = run_test_tt_main ("game" >::: tests @ combat_tests @ status_tests)
+(* Every shipped level survives a minute of moving, turning, and firing, with
+   its sprites built every frame like the real game loop. *)
+let smoke_test file =
+  file >:: fun _ ->
+  let input = { forward with turn_left = true; fire = true } in
+  let frame g =
+    ignore (Smf_view.Renderer.game_sprites g);
+    Game.step input ~dt:(1. /. 60.) g
+  in
+  match Level.load ("../levels/" ^ file) with
+  | Ok l -> ignore (repeat 3600 frame (Game.init l))
+  | Error e -> assert_failure (Level.error_to_string e)
+
+let smoke_tests =
+  List.map smoke_test [ "level1.txt"; "level2.txt"; "level3.txt" ]
+
+let () =
+  run_test_tt_main
+    ("game" >::: tests @ combat_tests @ status_tests @ smoke_tests)

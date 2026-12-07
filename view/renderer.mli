@@ -39,8 +39,8 @@ val pickup_sprite : Smf_core.Pickup.t -> sprite
     position with art for its kind *)
 
 val game_sprites : Smf_core.Game.t -> sprite list
-(** Every enemy (dead ones too as corpses) and every uncollected pickup in the
-    game *)
+(** The exit, every enemy (dead ones too as corpses), and every uncollected
+    pickup in the game *)
 
 val sprite_strips :
   Smf_core.Player.t ->

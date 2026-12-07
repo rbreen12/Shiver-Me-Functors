@@ -247,6 +247,7 @@ let is_solid lvl (p : Vec.t) =
 let spawn_pos lvl = center lvl.spawn_row lvl.spawn_col
 let spawn_angle lvl = lvl.spawn_angle
 let entities lvl = lvl.entities
+let exit_pos lvl = center lvl.exit_row lvl.exit_col
 
 let is_exit lvl (p : Vec.t) =
   Float.floor p.y = float_of_int lvl.exit_row

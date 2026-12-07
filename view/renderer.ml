@@ -67,8 +67,17 @@ let pickup_sprite pk =
     frame = Enemy.Idle;
   }
 
+let exit_sprite level =
+  {
+    pos = Level.exit_pos level;
+    radius = 0.4;
+    world_height = 1.;
+    art = Sprite_art.exit_ladder;
+    frame = Enemy.Idle;
+  }
+
 let game_sprites game =
-  List.map enemy_sprite (Game.enemies game)
+  (exit_sprite (Game.level game) :: List.map enemy_sprite (Game.enemies game))
   @ List.map pickup_sprite (Game.pickups game)
 
 (** [pixel_strip ~screen y0 y1 color] is the strip covering screen rows [y0] to

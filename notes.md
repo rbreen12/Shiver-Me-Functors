@@ -148,3 +148,5 @@ Changes these will need later, not in this PR:
   ammo carries over. Once `status` is not `Playing`, `step` returns the state
   unchanged.
 - `Sprite` (projection and column visibility) is proposed separately in #43.
+- `Level.exit_pos` (proposed, pending team agreement): the exit cell center, so
+  the renderer can draw the exit as a ladder sprite.

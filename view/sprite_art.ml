@@ -80,6 +80,21 @@ let ammo_crate =
     "TTTTTTTTTTTTTTTT";
   |]
 
+(* The exit: a rope ladder (T rails, C rungs) with a V green flag on top. *)
+let exit_ladder =
+  [|
+    "TVVVVV.T";
+    "TVVV...T";
+    "TCCCCCCT";
+    "T......T";
+    "TCCCCCCT";
+    "T......T";
+    "TCCCCCCT";
+    "T......T";
+    "TCCCCCCT";
+    "T......T";
+  |]
+
 let for_kind k =
   match k with Enemy.Deckhand -> deckhand | Enemy.Musketeer -> musketeer
 
@@ -99,6 +114,7 @@ let base c : Window.color =
   | 'T' -> { r = 107; g = 74; b = 43 }
   | 'X' -> { r = 210; g = 215; b = 220 }
   | 'C' -> { r = 160; g = 112; b = 64 }
+  | 'V' -> { r = 60; g = 190; b = 80 }
   | _ -> { r = 255; g = 0; b = 255 }
 
 let color frame c =
