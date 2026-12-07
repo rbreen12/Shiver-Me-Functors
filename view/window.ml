@@ -34,3 +34,6 @@ let draw_frame f =
 
 let fill_rect ~x ~y ~w ~h c =
   Raylib.draw_rectangle x y w h (Raylib.Color.create c.r c.g c.b 255)
+
+let draw_text ~x ~y ~size s c =
+  Raylib.draw_text s x y size (Raylib.Color.create c.r c.g c.b 255)
