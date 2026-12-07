@@ -10,6 +10,7 @@ let project player ~fov ~columns ~radius (p : Vec.t) =
   let right = (dy *. cos a) -. (dx *. sin a) in
   if depth <= 0. then None
   else
+    (* Inverse of the col to ray mapping in [Raycaster.cast_screen]. *)
     let half = tan (fov /. 2.) in
     let cols = float_of_int columns in
     let camera_x = right /. depth /. half in
@@ -19,6 +20,7 @@ let project player ~fov ~columns ~radius (p : Vec.t) =
 
 let visible_columns s (hits : Raycaster.hit array) =
   let n = Array.length hits in
+  (* Column [i] is covered when its center [i + 0.5] is in [left, right). *)
   let clamp x = Float.max 0. (Float.min (float_of_int n) x) in
   let left = s.center -. (s.width /. 2.) in
   let right = s.center +. (s.width /. 2.) in
