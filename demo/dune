@@ -1,3 +1,9 @@
 (executable
  (name fps_demo)
+ (modules fps_demo)
  (libraries raylib ctypes))
+
+(executable
+ (name sprite_demo)
+ (modules sprite_demo)
+ (libraries smf_core smf_view))
