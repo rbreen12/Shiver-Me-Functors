@@ -27,10 +27,11 @@ let fade a (c : Window.color) =
 let blood = { Window.r = 200; g = 20; b = 20 }
 let bone = { Window.r = 225; g = 215; b = 195 }
 let shadow = { Window.r = 0; g = 0; b = 0 }
+let gold = { Window.r = 240; g = 200; b = 60 }
 
 (** [draw_death game hud t] draws the death screen [t] seconds after dying: the
     last frame stays behind a dark red veil that fades in over a second, under
-    "YOU DIED" and an epitaph. *)
+    "YOU DIED", an epitaph, and how to restart. *)
 let draw_death game hud t =
   let a = Float.min 1. (t /. 1.) in
   let cy = Window.height / 2 in
@@ -47,25 +48,31 @@ let draw_death game hud t =
         ~y:(cy - 4) ~w:rule ~h:2 (fade a blood);
       centered ~y:(cy + 14) ~size:20 "Davy Jones claims another soul"
         (fade a bone);
-      centered ~y:(cy + 110) ~size:16 "Press Esc to quit" (fade (a *. 0.6) bone))
+      centered ~y:(cy + 110) ~size:16 "Press Enter to restart"
+        (fade (a *. 0.6) bone))
 
-(** [dead game hud t] shows the death screen until the window closes. *)
-let rec dead game hud t =
-  if not (Window.should_close ()) then (
-    draw_death game hud t;
-    dead game hud (t +. Window.frame_time ()))
+(** [draw_screen game hud title hint] draws [game] and [hud] dimmed, with
+    [title] in gold over [hint]. *)
+let draw_screen game hud title hint =
+  let cy = Window.height / 2 in
+  Window.draw_frame (fun () ->
+      draw_world game hud;
+      Window.overlay ~alpha:160 shadow;
+      centered ~y:(cy - 60) ~size:50 title gold;
+      centered ~y:(cy + 10) ~size:20 hint bone)
 
-(** [loop rest game hud] runs [game] until the window closes, the player dies,
-    or the exit of the last level is reached. [rest] are the levels still to
-    come. *)
-let rec loop rest game hud =
+(** [hud_for g] is a fresh HUD for [g], so a new or restarted level never shows
+    a flash or a gain. *)
+let hud_for g =
+  Hud.init ~health:(Game.health g) ~ammo:(Weapon.ammo (Game.weapon g))
+
+(** [loop ~start ~dead_for rest game hud] runs [game] until the window closes.
+    [start] is the state the current level began in, so Enter restarts from it
+    after dying, [dead_for] is how many seconds the player has been dead, and
+    [rest] are the levels still to come. *)
+let rec loop ~start ~dead_for rest game hud =
   if not (Window.should_close ()) then
     match (Game.status game, rest) with
-    | Dead, _ -> dead game hud 0.
-    | Level_complete, [] -> print_endline "You escaped the ship!"
-    | Level_complete, next :: rest ->
-        let game = Game.next_level next game in
-        loop rest game hud
     | Playing, _ ->
         let dt = min 0.05 (Window.frame_time ()) in
         let game = Game.step (Window.poll_input ()) ~dt game in
@@ -75,7 +82,24 @@ let rec loop rest game hud =
             ~dt hud
         in
         Window.draw_frame (fun () -> draw_world game hud);
-        loop rest game hud
+        loop ~start ~dead_for:0. rest game hud
+    | Dead, _ ->
+        draw_death game hud dead_for;
+        if Window.enter_pressed () then
+          loop ~start ~dead_for:0. rest start (hud_for start)
+        else
+          let dead_for = dead_for +. Window.frame_time () in
+          loop ~start ~dead_for rest game hud
+    | Level_complete, [] ->
+        draw_screen game hud "VICTORY!"
+          "You escaped the ship. Thanks for playing!";
+        loop ~start ~dead_for rest game hud
+    | Level_complete, next :: rest' ->
+        draw_screen game hud "LEVEL COMPLETE" "Press Enter to continue";
+        if Window.enter_pressed () then
+          let game = Game.next_level next game in
+          loop ~start:game ~dead_for rest' game (hud_for game)
+        else loop ~start ~dead_for rest game hud
 
 (** [check path] prints [OK] and exits 0 if the level at [path] is valid, or
     prints the problem and exits 1. It never opens a window, so level authors
@@ -101,12 +125,8 @@ let play () =
   | [] -> ()
   | first :: rest ->
       let game = Game.init first in
-      let hud =
-        Hud.init ~health:(Game.health game)
-          ~ammo:(Weapon.ammo (Game.weapon game))
-      in
       Window.init ~title:"Shiver Me Functors";
-      loop rest game hud;
+      loop ~start:game ~dead_for:0. rest game (hud_for game);
       Window.close ()
 
 let usage = "usage: main.exe [--check <level file>]"
