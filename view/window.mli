@@ -21,3 +21,10 @@ val fill_rect : x:int -> y:int -> w:int -> h:int -> color -> unit
 val draw_text : x:int -> y:int -> size:int -> string -> color -> unit
 (** [draw_text ~x ~y ~size s c] draws [s] in raylib's default font, [size]
     pixels tall, with (x, y) at its top left. Only call inside [draw_frame]. *)
+
+val text_width : size:int -> string -> int
+(** [text_width ~size s] is how many pixels wide [draw_text] draws [s]. *)
+
+val overlay : alpha:int -> color -> unit
+(** [overlay ~alpha c] covers the whole screen in [c], [alpha] (0 to 255)
+    opaque, over everything drawn so far. Only call inside [draw_frame]. *)
