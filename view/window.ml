@@ -26,6 +26,7 @@ let poll_input () =
     cutlass = down Raylib.Key.Two;
   }
 
+let enter_pressed () = Raylib.is_key_pressed Raylib.Key.Enter
 let frame_time () = Raylib.get_frame_time ()
 
 let draw_frame f =

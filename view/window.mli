@@ -9,6 +9,11 @@ val close : unit -> unit
 val should_close : unit -> bool
 val poll_input : unit -> Smf_core.Input.t
 
+val enter_pressed : unit -> bool
+(** Whether Enter was pressed this frame, to leave a status screen. Kept out of
+    {!Smf_core.Input.t} because [Game.step] ignores input once a level is over.
+*)
+
 val frame_time : unit -> float
 (** Seconds taken by the previous frame. *)
 
