@@ -47,6 +47,11 @@ let add_ammo n w =
 
 let step ~dt w = { w with cooldown = Float.max 0. (w.cooldown -. dt) }
 
+let recoil w =
+  match w.kind with
+  | Pistol -> w.cooldown /. pistol_cooldown
+  | Cutlass -> w.cooldown /. cutlass_cooldown
+
 let damage w =
   match w.kind with Pistol -> pistol_damage | Cutlass -> cutlass_damage
 

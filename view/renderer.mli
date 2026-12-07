@@ -61,5 +61,5 @@ val draw : Smf_core.Game.t -> unit
     inside [Window.draw_frame]. *)
 
 val draw_with_sprites : Smf_core.Game.t -> sprite list -> unit
-(** [draw_with_sprites game sprites] is {!draw} followed by [sprites] on top of
-    the walls. Only call inside [Window.draw_frame]. *)
+(** Draws ceiling, floor, walls, then {!game_sprites}, then the player's weapon
+    in first person on top. Only call inside [Window.draw_frame]. *)
