@@ -24,6 +24,7 @@ let poll_input () =
     fire = down Raylib.Key.Space;
   }
 
+let restart_pressed () = Raylib.is_key_pressed Raylib.Key.Enter
 let frame_time () = Raylib.get_frame_time ()
 
 let draw_frame f =

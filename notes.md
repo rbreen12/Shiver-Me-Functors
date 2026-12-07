@@ -25,6 +25,10 @@ path, so it has to be started from there.
 It will run once `Window` is implemented on top of raylib. Until then the demo
 is the only thing that opens a window.
 
+Controls: W/S move, A/D strafe, Left/Right turn, Space fires. The game plays
+`levels/level1.txt` to `level3.txt` in order, keeping health and ammo between
+levels; after dying, Enter restarts the current level as it was when it began.
+
 ## Proposed: initial interfaces (pending team agreement)
 
 - `Level` instead of `Map`, because a local `Map` module would shadow
