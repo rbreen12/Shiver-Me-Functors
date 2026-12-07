@@ -4,8 +4,8 @@ open Smf_view
 
 let pistol = Weapon.make Weapon.Pistol ~ammo:12
 let cutlass = Weapon.make Weapon.Cutlass ~ammo:0
-let hud = Hud.init ~health:100
-let hurt = Hud.step ~health:80 ~dt:0.016 hud
+let hud = Hud.init ~health:100 ~ammo:(Some 12)
+let hurt = Hud.step ~health:80 ~ammo:(Some 12) ~dt:0.016 hud
 
 let texts hud ~health w =
   List.filter_map
@@ -72,20 +72,25 @@ let tests =
       assert_equal
         (List.length (rects hud ~health:100 pistol))
         (List.length
-           (rects (Hud.step ~health:100 ~dt:0.016 hud) ~health:100 pistol))
+           (rects
+              (Hud.step ~health:100 ~ammo:(Some 12) ~dt:0.016 hud)
+              ~health:100 pistol))
         ~printer:string_of_int );
     ( "flashes when hurt" >:: fun _ ->
       assert_bool "more rectangles"
         (List.length (rects hurt ~health:80 pistol)
         > List.length (rects hud ~health:100 pistol)) );
     ( "flash wears off" >:: fun _ ->
-      let later = Hud.step ~health:80 ~dt:10. hurt in
+      let later = Hud.step ~health:80 ~ammo:(Some 12) ~dt:10. hurt in
       assert_equal
         (List.length (rects hud ~health:100 pistol))
         (List.length (rects later ~health:80 pistol))
         ~printer:string_of_int );
     ( "healing does not flash" >:: fun _ ->
-      let healed = Hud.step ~health:90 ~dt:0.016 (Hud.init ~health:50) in
+      let healed =
+        Hud.step ~health:90 ~ammo:(Some 12) ~dt:0.016
+          (Hud.init ~health:50 ~ammo:(Some 12))
+      in
       assert_equal
         (List.length (rects hud ~health:100 pistol))
         (List.length (rects healed ~health:90 pistol))

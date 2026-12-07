@@ -1,8 +1,15 @@
 open Smf_core
 
-type t = { last_health : int; flash : float }
-(** AF: the HUD last saw [last_health], and flashes for [flash] more seconds.
-    RI: [flash >= 0.]. *)
+type t = {
+  last_health : int;
+  last_ammo : int option;
+  flash : float;
+  health_gain : int * float;
+  ammo_gain : int * float;
+}
+(** AF: the HUD last saw [last_health] and [last_ammo], and flashes for [flash]
+    more seconds. A gain [(n, s)] shows "+n" for [s] more seconds. RI: [flash]
+    and both gains' seconds are [>= 0.]. *)
 
 type element =
   | Text of {
@@ -28,13 +35,37 @@ let bar_color = { Window.r = 20; g = 20; b = 25 }
 let text_color = { Window.r = 230; g = 230; b = 230 }
 let warning_color = { Window.r = 230; g = 60; b = 50 }
 let flash_color = { Window.r = 200; g = 30; b = 30 }
-let init ~health = { last_health = health; flash = 0. }
 
-let step ~health ~dt hud =
-  let flash = Float.max 0. (hud.flash -. dt) in
+(** Seconds a "+N" gain stays on screen. *)
+let gain_time = 1.
+
+let gain_color = { Window.r = 90; g = 220; b = 90 }
+
+let init ~health ~ammo =
   {
     last_health = health;
-    flash = (if health < hud.last_health then flash_time else flash);
+    last_ammo = ammo;
+    flash = 0.;
+    health_gain = (0, 0.);
+    ammo_gain = (0, 0.);
+  }
+
+let step ~health ~ammo ~dt hud =
+  let tick (n, s) = (n, Float.max 0. (s -. dt)) in
+  let gain diff old = if diff > 0 then (diff, gain_time) else tick old in
+  let ammo_diff =
+    match (ammo, hud.last_ammo) with
+    | Some now, Some before -> now - before
+    | _ -> 0
+  in
+  {
+    last_health = health;
+    last_ammo = ammo;
+    flash =
+      (if health < hud.last_health then flash_time
+       else Float.max 0. (hud.flash -. dt));
+    health_gain = gain (health - hud.last_health) hud.health_gain;
+    ammo_gain = gain ammo_diff hud.ammo_gain;
   }
 
 let elements hud ~health ~max_health w =
@@ -60,6 +91,20 @@ let elements hud ~health ~max_health w =
         Rect { x = w_px - t; y = 0; w = t; h = bar_top; color = flash_color };
       ]
   in
+  let gain x (n, s) =
+    if s <= 0. then []
+    else
+      [
+        Text
+          {
+            x;
+            y = text_y;
+            size = text_size;
+            text = Printf.sprintf "+%d" n;
+            color = gain_color;
+          };
+      ]
+  in
   flash
   @ [
       Rect { x = 0; y = bar_top; w = w_px; h = bar_height; color = bar_color };
@@ -81,6 +126,8 @@ let elements hud ~health ~max_health w =
           color = text_color;
         };
     ]
+  @ gain 150 hud.health_gain
+  @ gain (w_px - 250) hud.ammo_gain
 
 let draw hud ~health ~max_health w =
   List.iter
