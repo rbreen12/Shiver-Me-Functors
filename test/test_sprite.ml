@@ -33,7 +33,7 @@ let hits ds =
 let open_hits n = hits (Array.make n infinity)
 let sprite center width depth = { Sprite.center; width; depth }
 
-(** A 7 x 6 room with a one-cell pillar covering x in [3, 4), y in [3, 4). *)
+(** A 7 x 6 room with a one-cell pillar covering 3 <= x < 4 and 3 <= y < 4. *)
 let room =
   match
     Level.parse "#######\n#>....#\n#.....#\n#..#..#\n#....X#\n#######\n"
