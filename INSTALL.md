@@ -28,7 +28,7 @@ sudo apt install opam build-essential pkg-config \
 
 In PowerShell as administrator, run `wsl --install`, restart, and open the Ubuntu app. Then follow the Ubuntu / Debian steps above and every later step inside Ubuntu. Windows 11 shows the game window and plays its sound through WSL 2 without extra setup.
 
-**[WESTON: confirm the window opened and sound played on your machine, or note what you had to do.]**
+On Weston's machine, the game window opened and sound played through WSL 2 with no extra setup.
 
 No extra Windows packages are needed beyond the Ubuntu packages above. Run all commands in the Ubuntu terminal, not PowerShell. The commands in steps 3–5 are the same as on Ubuntu, including the broken-level example.
 
