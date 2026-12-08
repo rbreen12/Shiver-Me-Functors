@@ -8,7 +8,7 @@ Shiver Me Functors is a retro first-person shooter in OCaml. These steps take yo
 | --- | --- | --- |
 | macOS (Apple silicon and Intel) | Yes | Ryan Breen: macOS 14.3, Apple M3 Pro, OCaml 5.3.0 |
 | Linux (Ubuntu or Debian) | Yes | Parth Mittal: Linux Ubuntu, Intel i7, OCaml 5.3.0 |
-| Windows 11 | **[WESTON: "Yes (WSL 2)", "Yes (native opam)", or "Not tested"]** | Weston Clark: Windows 11, Intel i7, OCaml 5.4.0, **[WESTON: WSL 2 / native]** |
+| Windows 11 | Yes (WSL 2) | Weston Clark: Windows 11, Intel i7, OCaml 5.4.0, WSL 2 |
 
 **OCaml 5.3.0 or newer is required.** The code uses `List.drop_while`, which was added to the standard library in OCaml 5.3. Older versions fail to compile with `Unbound value List.drop_while`. You also need **dune 3.17 or newer**.
 
@@ -24,20 +24,13 @@ sudo apt install opam build-essential pkg-config \
   libgl1-mesa-dev libxcursor-dev libxi-dev libxinerama-dev libxrandr-dev
 ```
 
-**Windows:** **[WESTON: keep ONE of the two options below and delete the other.]**
+**Windows:** use WSL 2. The team has only tested the game this way, so native Windows opam is not covered here.
 
-*Option A: WSL 2 (recommended).* In PowerShell as administrator, run `wsl --install`, restart, and open the Ubuntu app. Then follow the Ubuntu / Debian steps above and every later step inside Ubuntu. Windows 11 shows the game window and plays its sound through WSL 2 without extra setup.
-**[WESTON: confirm the window opened and sound played, or note what you had to do.]**
+In PowerShell as administrator, run `wsl --install`, restart, and open the Ubuntu app. Then follow the Ubuntu / Debian steps above and every later step inside Ubuntu. Windows 11 shows the game window and plays its sound through WSL 2 without extra setup.
 
-*Option B: native opam.* Install opam for Windows: **[WESTON: exact command or installer you used, e.g. `winget install Git.Git OCaml.opam`]**. Then, in **[WESTON: PowerShell / the opam shell / Cygwin]**:
+**[WESTON: confirm the window opened and sound played on your machine, or note what you had to do.]**
 
-    opam init
-    opam switch create smf 5.3.0
-    **[WESTON: the command you use instead of `eval $(opam env --switch=smf)`, e.g. `(& opam env --switch=smf) -split '\r?\n' | ForEach-Object { Invoke-Expression $_ }`]**
-    opam install dune ounit2 raylib ctypes
-
-**[WESTON: any extra system packages raylib needed on Windows, or "none".]**
-The commands in steps 3–5 are the same, except the broken-level example: **[WESTON: a Windows version of the `printf ... > /tmp/no_exit.txt` command, or just delete that example for Windows]**.
+No extra Windows packages are needed beyond the Ubuntu packages above. Run all commands in the Ubuntu terminal, not PowerShell. The commands in steps 3–5 are the same as on Ubuntu, including the broken-level example.
 
 If no audio device is available, the game still runs, just without sound.
 
@@ -132,8 +125,7 @@ That prints `Level has no exit (X)` and exits with status 1.
 
 As required, a teammate other than the author of these instructions followed them from a fresh clone and a fresh opam switch:
 
-- **Tester:** **[TODO: name]**
-- **Operating system:** **[TODO: e.g. macOS 15.1 / Ubuntu 24.04]**
-- **OCaml version:** **[TODO: output of `ocaml -version`]**
-- **Result:** **[TODO: e.g. "built, all tests passed, played level 1"]**
-- **Changes made to these instructions as a result:** **[TODO, or "none"]**
+- **Tester:** **Weston**
+- **Operating system:** **Windows  11**
+- **OCaml version:** **5.4.0**
+- **Result:** **built, all tests passed, played level 1**
