@@ -1,14 +1,18 @@
+# Authors
+
 Weston Clark - wrc65
 Ryan Breen - rmb382
 Parth Mittal - pm653
 
-Gen AI Statement
+# Gen AI Statement
 
-AI was used by all group members to debug and fix messy code and to tighten function specifications. This use was noted in the PR descriptions that we each wrote up when submitting our work for review, and during code review we made sure to speak to each other to ensure proper understanding and explanation of all submitted code. 
+All three of us used AI (Claude) during development: to debug code, tighten function specifications, write tests, and draft code for parts of the game, including sprite rendering, enemy behavior, weapons, game logic, the level checker, and the sound effects. The MS3 report's Gen AI section lists what each member used it for, PR by PR.
 
-As stated above, we reviewed all code that was created in an environment with AI together to ensure proper understanding and that AI was not over relied on. One great example of this is when Parth was creating his demo “FPS test and graphics library choice” PR. The goal of this code was to prove that raylib could provide reasonable performance ( > 60 fps) in our first person shooter game. While creating this code, he leaned on AI to learn how to use raylib and to write/fix some of his initially buggy code. After he submitted his code for review, all group members were present for a conversation where we reviewed his code, ensuring not only his understanding of what he wrote was correct, but also ensuring that all members of the group could be brought up to speed and understand how to use raylib. Per our agreement and course policy, the extent of his AI use was noted in his PR description. It is also important to note that this demo was a proof of concept, and its contents will not be included in any of the code that actually helps our game to function properly in the final version of the game.
+Each use was disclosed in the PR description, and we talked through AI-assisted code during review so everyone understood it. For example, Parth leaned on AI to learn raylib and fix bugs in his FPS benchmark demo ("FPS test and graphics library choice"), which we used to confirm raylib ran well above 60 fps. All three of us went through that code together so everyone could work with raylib. The benchmark is a standalone demo in `demo/` and is not part of the game itself.
 
-In terms of how we’ll review AI-assisted work and independently check test expectations as development continues:
-AI was noted in PR descriptions
-Discussions were had to ensure proper understanding of core concepts when AI is used
-The person using the AI tool brought others up to speed on any new concepts learned through its use
+How we reviewed AI-assisted work:
+
+- AI use was noted in each PR description.
+- We discussed AI-assisted code in review to make sure the author understood it.
+- Whoever used AI to learn something new brought the rest of the team up to speed.
+- Expected test results came from the specification or from examples worked out by hand, not from the AI.
