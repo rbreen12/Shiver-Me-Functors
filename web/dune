@@ -1,0 +1,36 @@
+; The browser version of the game. Build it with
+;   dune build --profile release ./web/smf_web.bc.js
+
+(rule
+ (with-stdout-to
+  levels.ml
+  (progn
+   (echo "let files = [\n(\"levels/level1.txt\", {|")
+   (cat ../levels/level1.txt)
+   (echo "|});\n(\"levels/level2.txt\", {|")
+   (cat ../levels/level2.txt)
+   (echo "|});\n(\"levels/level3.txt\", {|")
+   (cat ../levels/level3.txt)
+   (echo "|});\n(\"levels/level4.txt\", {|")
+   (cat ../levels/level4.txt)
+   (echo "|}) ]\n"))))
+
+; bin/main.ml as a functor, so smf_web.ml decides when it starts.
+
+(rule
+ (with-stdout-to
+  game_main.ml
+  (progn
+   (echo "module Smf_view = Smf_web_view\nmodule Run () = struct\n")
+   (echo "# 1 \"bin/main.ml\"\n")
+   (cat ../bin/main.ml)
+   (echo "\nend\n"))))
+
+(executable
+ (name smf_web)
+ (modes js)
+ (libraries smf_core smf_web_view js_of_ocaml)
+ (js_of_ocaml
+  (compilation_mode whole_program)
+  (flags
+   (:standard --effects=cps))))

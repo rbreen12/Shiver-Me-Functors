@@ -1,0 +1,14 @@
+; The same view code as the desktop game, with window.ml and frame.ml swapped in
+; for raylib.
+
+(copy_files#
+ (files ../../view/{hud,renderer,sfx,sprite_art,weapon_view}.{ml,mli}))
+
+(copy_files#
+ (files ../../view/window.mli))
+
+(library
+ (name smf_web_view)
+ (libraries smf_core js_of_ocaml)
+ (preprocess
+  (pps js_of_ocaml-ppx)))
